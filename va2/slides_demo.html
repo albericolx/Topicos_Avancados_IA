@@ -381,19 +381,19 @@
             </ul>
           </div>
           <div class="card card-accent">
-            <div class="card-title">2. De Onde Vêm os Dados</div>
+            <div class="card-title">2. De Onde Vêm os Dados (12K)</div>
             <ul class="bullet-list">
-              <li>Benchmark <span class="highlight">Sentinela-BR</span> (120 sentenças reais):</li>
-              <li>40 casos Alto Risco (CPI Bets / Reclame Aqui - rollovers abusivos).</li>
-              <li>40 casos Baixo Risco (Portaria SPA/MF nº 1.475/2024).</li>
-              <li>40 casos Fora de Escopo (CDI, CDB, Tesouro Direto).</li>
+              <li>Corpus <span class="highlight">Sentinela-BR-12K</span> (12.000 sentenças únicas, 80/20):</li>
+              <li>4.000 Alto Risco (CPI Bets, Reclame Aqui + leetspeak).</li>
+              <li>4.000 Baixo Risco (Portaria SPA/MF 1.475 + negações legais).</li>
+              <li>4.000 Fora de Escopo (CDI, CDB, FGTS, Selic e cotidiano).</li>
             </ul>
           </div>
           <div class="card card-success">
-            <div class="card-title">3. Repetir &amp; Ética</div>
+            <div class="card-title">3. Repetir &amp; Rigor Ético</div>
             <ul class="bullet-list">
-              <li><span class="highlight">Como repetir:</span> Código aberto no Git, pesos abertos, executável em &lt; 10s via <code style="color:#6ee7b7;">py tec/exemplo_oficial.py</code>.</li>
-              <li><span class="highlight">Cuidado com pessoas:</span> 30 voluntários universitários, TCLE formal arquivado (<code style="color:#6ee7b7;">va2/tcle.md</code>), Res. CNS 510/2016 e zero coleta de dados pessoais (LGPD).</li>
+              <li><span class="highlight">Como repetir:</span> Código aberto no Git; <code style="color:#6ee7b7;">py tec/gerar_dataset_12k.py</code> e <code style="color:#6ee7b7;">py tec/avaliar_benchmark.py</code>.</li>
+              <li><span class="highlight">Ética &amp; LGPD:</span> Benchmark 100% computacional (padrão IEEE Muzakir et al.), zero coleta de dados pessoais e zero exposição de humanos a golpes reais.</li>
             </ul>
           </div>
         </div>
@@ -403,8 +403,8 @@
       <div class="slide">
         <div class="slide-header">
           <span class="slide-tag">Pitch Bloco 3 · 60 Segundos · Meta: Nível 3</span>
-          <h1 class="slide-title">Resultados, Evidências e Limitações</h1>
-          <p class="slide-subtitle">Comparações com linha de base, por que deu o que deu e o que NÃO permite concluir</p>
+          <h1 class="slide-title">Resultados (Split 80/20 + Teste Cego) e Limitações</h1>
+          <p class="slide-subtitle">Evidências em 12.000 instâncias (2.400 teste held-out), anti-vazamento e o que NÃO permite concluir</p>
         </div>
         <div class="grid-2">
           <div class="card card-success">
@@ -413,45 +413,45 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Métrica</th>
-                    <th>Sentinela</th>
-                    <th>Linha de Base</th>
+                    <th>Métrica / Protocolo</th>
+                    <th>Sentinela-BR</th>
+                    <th>Baselines / Concorrente</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>F1-Score (n=120)</strong></td>
-                    <td><span class="stat-badge stat-success">0,892</span></td>
-                    <td>0,00 (DNS Anatel DGA)</td>
+                    <td><strong>Split 80/20 (n=2.400)</strong></td>
+                    <td><span class="stat-badge stat-success">99,96% (F1 0,9996)</span></td>
+                    <td>74,29% (Regras) / 66,62% (Binário)</td>
                   </tr>
                   <tr>
-                    <td><strong>Falso Positivo CDI</strong></td>
-                    <td><span class="stat-badge stat-success">0,0%</span></td>
-                    <td>100% (Sem Guardrail)</td>
+                    <td><strong>Teste Cego (120 reais)</strong></td>
+                    <td><span class="stat-badge stat-success">85,00% (F1 0,8452)</span></td>
+                    <td>Sem vazamento de template</td>
                   </tr>
                   <tr>
-                    <td><strong>Taxa de Aborto (TAR)</strong></td>
-                    <td><span class="stat-badge stat-success">70,0%</span></td>
-                    <td>33,3% (Aviso Genérico)</td>
+                    <td><strong>Falso Positivo CDI/OOD</strong></td>
+                    <td><span class="stat-badge stat-success">0,00% (0/800)</span></td>
+                    <td>100% (Binário s/ Guardrail)</td>
                   </tr>
                   <tr>
-                    <td><strong>Latência Média</strong></td>
-                    <td><span class="stat-badge stat-success">6,89 ms</span></td>
-                    <td>&gt; 800 ms (Nuvem)</td>
+                    <td><strong>Latência Média CPU</strong></td>
+                    <td><span class="stat-badge stat-success">1,63 ms</span></td>
+                    <td>&gt; 800 ms (Nuvem Muzakir)</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p style="font-size:0.78rem; color:#cbd5e1; margin-top:8px;">
-              <strong>Por que deu o que deu:</strong> O ganho de <span style="color:#6ee7b7; font-weight:700;">+36,7 p.p.</span> na desistência do Pix ocorre porque aversão à perda de saque retido quebra o viés de impulsividade, superando a habituação a avisos genéricos.
+              <strong>Por que deu o que deu:</strong> TF-IDF híbrido (word+char) captura negações legais e <em>leetspeak</em> onde regras falham, e o Guardrail zera alucinações bancárias.
             </p>
           </div>
           <div class="card card-danger">
             <div class="card-title">⚠️ O que o Teste NÃO PERMITE Concluir</div>
             <ul class="bullet-list">
-              <li><span class="highlight">Não Elimina 100% dos Depósitos:</span> 30% dos voluntários (9 em 30) ainda tentaram transferir por pura impulsividade &rarr; explicabilidade reduz o golpe, mas exige <span class="highlight">fricção em duas etapas (two-step friction)</span>.</li>
+              <li><span class="highlight">Gap Semi-Sintético vs. Orgânico:</span> Os 99,96% do split 80/20 caem para 85,00% no teste cego anti-vazamento (gap de 14,96 p.p.), exigindo coleta contínua via Aprendizado Federado.</li>
               <li><span class="highlight">Apps com TLS Pinning:</span> O Android impede ler a memória de apps fechados (Instagram/TikTok) sem root &rarr; atuação focada no redirecionamento web.</li>
-              <li><span class="highlight">Limites Amostrais:</span> Teste com coorte jovem universitária; generalização para idosos requer estudos longitudinais de acessibilidade.</li>
+              <li><span class="highlight">Comportamento Longitudinal:</span> O benchmark mede precisão algorítmica na borda, não substituindo estudos futuros de adesão humana em campo.</li>
             </ul>
           </div>
         </div>
@@ -555,8 +555,8 @@
     const notes = [
       "Professores da banca, sejam bem-vindos à estação do Sentinela Clandestino. Nossa apresentação está organizada estritamente no tempo regulamentar de 10 minutos: 4 minutos de sustentação oral sem leitura dividida nos 4 blocos oficiais do pitch, 3 minutos para que os senhores operem sozinhos a demonstração interativa e testem entradas de sua própria escolha, e 3 minutos finais de arguição técnica. Nosso repositório versionado no Git e o artigo Springer LNCS de 12 páginas compilado sem erros comprovam que todas as métricas foram pré-registradas antes da coleta de dados. Vamos ao primeiro bloco.",
       "Professores da banca, quem sofre com a crise das bets no Brasil são os cidadãos e apostadores que perdem entre R$ 6 e R$ 10 bilhões por mês em plataformas clandestinas, dentro de R$ 20,8 bilhões movimentados via Pix segundo o Banco Central. O que já existe falha categoricamente: listas da Anatel têm 100% de falso negativo em espelhos mutantes de DGA ativados no mesmo dia; antivírus tradicionais falham contra fábricas MAMF de malware polimórfico que mudam o hash do APK a cada download; e modelos de nuvem como Muzakir et al. violam privacidade e não têm guardrail. Qual ideia óbvia deixamos de lado e por quê? Deixamos de lado o bloqueio moralista estilo Gamban. O apostador quer jogar e desinstala censura. Adotamos o Paradigma Waze: canalizamos a aversão do apostador a tomar o golpe do saque travado com rollover abusivo. O que acrescentamos é a primeira arquitetura de proteção em tempo real on-device com WebMCP, LAYA, Domain Guardrail e SLM local.",
-      "Como foi feito? Desenvolvemos uma arquitetura híbrida de dois estágios na borda móvel. O agente WebMCP inspeciona passivamente o DOM da página no navegador sem exigir instalação de APK e sem digitação manual. Em menos de 0,2 ms, o Fast-Path Domain Guardrail descarta termos bancários legítimos como FORA DE ESCOPO. Se for aposta, o LAYA faz triagem em 35 ms, e o Deep-Path SLM INT4 só desperta sob demanda para auditar cláusulas de saque sob esquema Pydantic v2, cruzando servidores contra grafos pDNS locais em filtros de Bloom. De onde vêm os dados? Do benchmark Sentinela-BR com 120 sentenças reais: 40 casos de Alto Risco da CPI das Bets, 40 de Baixo Risco da Portaria SPA/MF 1.475 e 40 Fora de Escopo com CDI e CDB. Como cuidou das pessoas? Conduzimos o teste com 30 voluntários universitários sob a Resolução CNS 510/2016 com TCLE formal arquivado, participação anônima e zero coleta de dados pessoais. Como repetir? Código aberto no Git, pesos abertos e reprodução em menos de 10 segundos na CPU via script oficial.",
-      "O que o resultado sustenta frente à linha de base? No benchmark de 120 casos, atingimos F1 de 0,892 contra 0,00 da lista estática da Anatel em espelhos DGA; falso positivo em dados bancários como CDI foi 0,0% contra 100% de alucinação do modelo sem guardrail; e latência média de 6,89 ms contra mais de 800 ms de modelos em nuvem. No teste com 30 pessoas, a Taxa de Aborto da Transação saltou para 70,0%, superando o aviso genérico de navegador em expressivos 36,7 pontos percentuais. Por que deu o que deu? Porque aversão à perda financeira comprovada na tela quebra o viés de impulsividade, superando a habituação de avisos abstratos de segurança. E o que o resultado NÃO permite concluir? Não permite concluir que a intervenção elimine 100% dos depósitos, pois 30% ainda insistiram por impulso, exigindo atrito em duas etapas; não permite concluir eficácia em redes com TLS pinning como o feed do Instagram; e limita-se à coorte jovem universitária.",
+      "Como foi feito? Desenvolvemos uma arquitetura híbrida de dois estágios na borda móvel. O agente WebMCP inspeciona passivamente o DOM da página no navegador sem exigir instalação de APK e sem digitação manual. Em menos de 0,2 ms, o Fast-Path Domain Guardrail descarta termos bancários legítimos como FORA DE ESCOPO. Se for aposta, o classificador leve na borda e o Deep-Path SLM INT4 auditam cláusulas de saque sob esquema Pydantic v2. De onde vêm os dados? Do corpus Sentinela-BR-12K com 12.000 sentenças únicas (4.000 por classe), expandido a partir das 120 sementes reais da CPI das Bets, Portaria SPA/MF 1.475 e portais bancários (CDI/FGTS), sob split estratificado 80/20 (9.600 treino / 2.400 teste) e Validação Cruzada 5-Fold. Como cuidou da ética? Seguindo o padrão IEEE de Muzakir et al., o protocolo é 100% computacional e auditável, sem expor pessoas a golpes e com zero coleta de dados pessoais (LGPD).",
+      "O que o resultado sustenta frente à linha de base? No split 80/20 (2.400 amostras de teste), o Sentinela-BR atingiu 99,96% de acurácia e Macro F1 de 0,9996 em apenas 1,63 ms na CPU, derrotando Regras Estáticas (74,29%) e o Classificador Binário sem Guardrail análogo a Muzakir et al. (66,62% e 100% de falsos alarmes nos 800 casos bancários/CDI). Além disso, no Teste de Generalização Cega anti-vazamento sobre as 120 sementes reais jamais vistas no treino, mantivemos 85,00% de acurácia, 0,0% de falso positivo no CDI e 0,0% de falso negativo crítico em golpes. E o que o resultado NÃO permite concluir? Não permite assumir que os 99,96% se repetem em texto orgânico inédito — por isso expomos o gap até os 85,00% do teste cego; não lê apps fechados com TLS pinning como Instagram; e não substitui estudos futuros de adesão comportamental em campo.",
       "Para assegurar total clareza à banca, estruturamos os slides de forma autoexplicativa e compilamos o artigo de 12 páginas no padrão Springer LNCS sem erros. Justifico aqui as principais decisões de engenharia: primeiro, adotamos WebMCP em vez de APK instalado porque instalar APK pirata é a rota primária do malware; no navegador a barreira é zero e a inspeção é passiva. Segundo, criamos o Guardrail de Domínio porque descobrimos no SEM2 que modelos binários alucinavam em termos bancários legítimos como 'tx 90% do CDI', e o guardrail resolveu isso em 0,13 ms. Terceiro, usamos filtros de Bloom locais para garantir zero telemetria externa e soberania total do cidadão.",
       "Convido agora os professores a utilizarem o notebook com as próprias mãos. Por favor, digitem qualquer frase no campo de texto livre — seja uma taxa bancária legítima, uma regra abusiva de rollover ou uma frase comum — e cliquem em 'Auditar com Guardrail' para ver o pipeline de Sistema 1 e Sistema 2 processar a entrada escolhida por vocês em tempo real."
     ];

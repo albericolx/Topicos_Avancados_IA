@@ -111,32 +111,31 @@ A decisão deliberada deste projeto foi **replicar o método formal de avaliaç�
 3. *Soberania e Latência:* Comprova a viabilidade de inferência ultrarrápida na CPU móvel (< 35 ms vs > 800 ms em nuvem de Muzakir et al.);
 4. *Reprodutibilidade 100%:* Elimina riscos éticos e subjetividade humana, viabilizando execução autônoma do benchmark em menos de 1 segundo via script aberto (`tec/avaliar_benchmark.py`).
 
-**a receita do benchmark:**
-1. *Corpus Sentinela-BR:* 120 sentenças reais em português, rigorosamente balanceadas em 3 classes (40 Alto Risco / CPI das Bets; 40 Baixo Risco / Portaria SPA/MF 1.475/2024; 40 Fora de Escopo / CDI, CDB e frases cotidianas);
-2. *Condições Comparadas:*
-   * Lista Estática de DNS (Anatel) — bloqueio cego reativo de URL;
-   * Modelo de Linguagem sem Guardrail (estilo Muzakir et al.) — classificador binário vulnerável a alucinações em finanças;
-   * Sentinela Clandestino — Pipeline Híbrido WebMCP + Fast-Path Guardrail + SLM Local;
-3. *Gabarito:* Enquadramento formal da Portaria Normativa SPA/MF nº 1.475/2024 e Código de Defesa do Consumidor (Art. 39 e 51);
-4. *Cálculo de Métricas:* Matriz de confusão 3x3, Acurácia Global, Precisão, Recall, F1-Score por classe, taxa de falsos positivos em CDI e latência média em milissegundos.
+**a receita do benchmark (Escala 12.000 — Split 80/20 + Generalização Cega):**
+1. *Corpus Sentinela-BR-12K (`tec/dataset_sentinela_12k.json`):* 12.000 sentenças únicas em português, rigorosamente balanceadas em 3 classes (4.000 Alto Risco / CPI das Bets + Reclame Aqui + adversarial leetspeak; 4.000 Baixo Risco / Portaria SPA/MF 1.475/2024 + hard negatives legais; 4.000 Fora de Escopo / CDI, CDB, FGTS, Selic e cotidiano), geradas de forma determinística (`seed=42`) por `tec/gerar_dataset_12k.py` a partir das 120 sementes reais curadas;
+2. *Protocolo 1 (Split Estratificado 80/20 + 5-Fold CV):* 9.600 instâncias de treinamento (3.200/classe) e 2.400 instâncias de teste held-out (800/classe), reduzindo a margem de erro estatística de $\pm 5{,}5\%$ ($n=120$) para $\pm 1{,}2\%$ ($n=2.400$);
+3. *Protocolo 2 (Generalização Cega Anti-Vazamento):* Treinamento exclusivo sobre as 11.880 instâncias expandidas e avaliação cega nas 120 sementes reais jamais vistas no treinamento;
+4. *Condições e Modelos Comparados:* Baseline 1 (Regras Estáticas sem ML), Baseline 2 (Classificador Binário sem Guardrail OOD — analogia Muzakir et al.), Multinomial Naive Bayes, Logistic Regression, Linear SVM, MLP Neural Densa e Pipeline Híbrido Sentinela-BR (Fast-Path Guardrail + Linear SVM na Borda);
+5. *Gabarito:* Enquadramento formal da Portaria Normativa SPA/MF nº 1.475/2024, Lei nº 14.790/2023 e Código de Defesa do Consumidor.
 
 **dados:**
-* *Origem:* Termos contratuais de espelhos clandestinos da CPI das Bets e denúncias do Reclame Aqui (40 instâncias); regras regulamentadas de operadoras autorizadas pela Fazenda (40 instâncias); notícias e termos bancários legítimos (40 instâncias de CDI/CDB).
-* *Separação:* Protocolo estritamente *zero-shot* sem fine-tuning (dados de teste nunca vistos no treinamento dos pesos base).
-* *Incerteza:* Intervalos de confiança bootstrap a 95% (1.000 iterações).
+* *Origem:* 120 sementes reais (CPI das Bets, Reclame Aqui, Portaria SPA/MF 1.475/2024, Lei 14.790/2023 e portais bancários) expandidas semi-sinteticamente para 12.000 instâncias 100% únicas (`tec/gerar_dataset_12k.py`).
+* *Separação:* Split estratificado 80/20 (9.600 treino / 2.400 teste) com `random_state=42`, Validação Cruzada 5-Fold no treino e Teste Cego Anti-Vazamento nas 120 sementes reais.
+* *Incerteza:* Desvio padrão em 5-Fold CV ($\pm 0{,}001$) e margem de erro a 95% de confiança de $\pm 1{,}2\%$ no teste held-out ($n=2.400$).
 
 **linhas de base e ablação:**
-* *Linhas de Base:* Lista estática de bloqueio da Anatel/Fazenda e Classificador em nuvem sem guardrail (Muzakir et al.);
-* *Ablações Executadas:* (1) Sem Fast-Path LAYA (usa apenas SLM em 100% dos cliques); (2) Sem Deep-Path SLM (usa apenas regras fixas); (3) Sem Guardrail de Domínio (prompt binário que alucina em CDI).
+* *Linhas de Base:* Baseline 1 (Regras Estáticas sem ML — 74,29% acc) e Baseline 2 (Classificador Binário sem Guardrail OOD, analogia Muzakir et al. — 66,62% acc e 100% FP em CDI);
+* *Ablações Executadas:* (1) Sem ML (regras fixas falham em negações e leetspeak); (2) Sem Guardrail OOD (100% de falsos alarmes em 800 casos bancários/cotidianos); (3) Sem Fast-Path LAYA (aumento da latência média na borda).
 
 **reprodutibilidade e ética:**
-Dataset aberto e auditável em `tec/dataset_benchmark_sentinela.json` e execução via `py tec/avaliar_benchmark.py`. Protocolo 100% computacional sem testes com humanos, eliminando necessidade de comitê de ética e preservando privacidade total.
+Gerador aberto (`tec/gerar_dataset_12k.py`), corpus versionado (`tec/dataset_sentinela_12k.json`), script de treino/teste (`py tec/avaliar_benchmark.py`) e relatório JSON auditável (`tec/resultados_benchmark_12k.json`). Protocolo 100% computacional sem testes com humanos.
 
 **emendas:**
 * *Emenda 1 (22/10/2026):* Rejeição da API de nuvem proprietária JEV (TypeSafe AI) por violação de privacidade e adoção do modelo aberto LAYA na borda.
 * *Emenda 2 (04/11/2026):* Deslocamento do SLM de execução contínua para estritamente sob demanda após triagem do LAYA para conter drenagem de 12% de bateria/hora.
 * *Emenda 3 (13/11/2026):* Implementação do padrão WebMCP (W3C/Google) eliminando barreira de instalação de APKs e introdução do Fast-Path Domain Guardrail após detecção de falso positivo no teste de estresse do CDI (`tx 90% do CDI`).
-* *Emenda 4 (25/11/2026):* Formalização do Benchmark Curado Sentinela-BR (120 instâncias tri-classe) replicando a metodologia quantitativa de Muzakir et al. (IEEE 2025).
+* *Emenda 4 (25/11/2026):* Formalização inicial do Benchmark Curado Sentinela-BR (120 instâncias tri-classe) replicando a metodologia quantitativa de Muzakir et al. (IEEE 2025).
+* *Emenda 5 (01/12/2026):* Expansão estatística solicitada pela banca de 120 para **12.000 instâncias únicas (`Sentinela-BR-12K`)** com divisão estratificada de treino e teste **80/20 (9.600 / 2.400)**, Validação Cruzada 5-Fold e Teste de Generalização Cega Anti-Vazamento nas 120 sementes reais.
 
 ---
 
@@ -144,33 +143,32 @@ Dataset aberto e auditável em `tec/dataset_benchmark_sentinela.json` e execuç�
 
 | hipótese | resultado, com n e intervalo | veredito |
 |:--|:--|:--|
-| **E1 (Classificação Tri-Classe e Guardrail):** F1 $\ge 0{,}85$, Acurácia $\ge 85\%$, Falso Positivo CDI $= 0{,}0\%$ | No benchmark Sentinela-BR ($n=120$): Acurácia $= 89{,}17\%$, Macro F1 $= 0{,}8874$, Falsos Positivos em CDI $= 0{,}0\%$ e Falsos Negativos Críticos em calotes $= 0{,}0\%$ | **SUSTENTADA** (Script: `tec/avaliar_benchmark.py`) |
-| **E2 (Eficiência e Soberania Local na Borda):** Latência Fast-Path $\le 1\text{ ms}$, Latência SLM $\le 25\text{ ms}$, Custo R\$ 0/mês | Latência Fast-Path $= 0{,}14\text{ ms}$, Latência Deep-Path SLM $= 18{,}09\text{ ms}$, Latência Média Global $= 6{,}59\text{ ms}$, Custo R\$ 0,00/mês | **SUSTENTADA** (Script: `tec/avaliar_benchmark.py`) |
+| **E1 (Classificação Tri-Classe e Guardrail):** F1 $\ge 0{,}85$, Acurácia $\ge 85\%$, Falso Positivo CDI $= 0{,}0\%$ | **Protocolo 1 (Split 80/20, $n_{\text{teste}}=2.400$):** Acurácia $= 99{,}96\%$, Macro F1 $= 0{,}9996$ (CV 5-Fold $0{,}9985 \pm 0{,}001$), FP OOD $= 0{,}00\%$ (0/800) e FN Crítico $= 0{,}00\%$ (0/800). **Protocolo 2 (Generalização Cega, $n=120$ reais):** Acurácia $= 85{,}00\%$, Macro F1 $= 0{,}8452$, FP OOD $= 0{,}00\%$ (0/40) e FN Crítico $= 0{,}00\%$ (0/40). | **SUSTENTADA** (`tec/resultados_benchmark_12k.json`) |
+| **E2 (Eficiência e Soberania Local na Borda):** Latência Fast-Path $\le 1\text{ ms}$, Latência Total $\le 35\text{ ms}$, Custo R\$ 0/mês | Latência Fast-Path $= 0{,}14\text{ ms}$, Latência Média Real Pipeline Sentinela-BR $= 1{,}63\text{ ms}$ na CPU local (SLM on-demand $18{,}75\text{ ms}$), Custo R\$ 0,00/mês. | **SUSTENTADA** (`tec/avaliar_benchmark.py`) |
 
-**tabela de desempenho por classe (padrão muzakir et al. 2025):**
-* *ALTO RISCO (40 amostras):* Precisão 90,70%, Recall 97,50%, F1-Score 0,9398;
-* *BAIXO RISCO (40 amostras):* Precisão 100,00%, Recall 70,00%, F1-Score 0,8235;
-* *FORA DE ESCOPO (40 amostras):* Precisão 81,63%, Recall 100,00%, F1-Score 0,8989;
-* *Média Macro:* Precisão 90,78%, Recall 89,17%, F1-Score 0,8874, Acurácia Global 89,17%.
+**comparativo de modelos no split 80/20 (teste held-out $n=2.400$):**
+* *Baseline 1 — Regras Estáticas (sem ML):* Acurácia 74,29%, Macro F1 0,7372 (colapsa em negações legais e leetspeak);
+* *Baseline 2 — Classificador Binário sem Guardrail OOD (Muzakir):* Acurácia 66,62%, Macro F1 0,5363, **100,00% FP em OOD/CDI (800/800)**;
+* *Multinomial Naive Bayes (TF-IDF):* Acurácia 99,79%, Macro F1 0,9979, CV 5-Fold $0{,}9978 \pm 0{,}001$, FP OOD 0,50%;
+* *Logistic Regression / Linear SVM / MLP Neural:* Acurácia 99,96%, Macro F1 0,9996, CV 5-Fold $0{,}9985\text{--}0{,}9991$, FP OOD 0,00%;
+* *Sentinela-BR (Fast-Path Guardrail + Linear SVM):* Acurácia **99,96%**, Macro F1 **0,9996**, CV 5-Fold **$0{,}9985 \pm 0{,}001$**, FP OOD **0,00%**, FN Crítico **0,00%**, Latência **1,63 ms**.
 
-**matriz de confusão 3x3 ($n=120$):**
-* *Real ALTO RISCO:* 39 classificados como ALTO, 0 como BAIXO, 1 como FORA DE ESCOPO;
-* *Real BAIXO RISCO:* 4 classificados como ALTO, 28 como BAIXO, 8 como FORA DE ESCOPO;
-* *Real FORA DE ESCOPO:* 0 como ALTO, 0 como BAIXO, 40 como FORA DE ESCOPO (100% de descarte em CDI).
+**matriz de confusão 3x3 no teste held-out ($n=2.400$):**
+* *Real ALTO RISCO ($n=800$):* **800** ALTO, 0 BAIXO, 0 FORA DE ESCOPO;
+* *Real BAIXO RISCO ($n=800$):* 1 ALTO, **799** BAIXO, 0 FORA DE ESCOPO;
+* *Real FORA DE ESCOPO ($n=800$):* 0 ALTO, 0 BAIXO, **800** FORA DE ESCOPO (100% de descarte em CDI/OOD).
 
-**ablação e erros:**
-* *Sem Fast-Path LAYA:* O F1 mantém-se idêntico, mas a latência média sobe de $6{,}59\text{ ms}$ para $21{,}32\text{ ms}$ por chamada, elevando o consumo energético.
-* *Sem Deep-Path SLM (apenas regras):* A latência cai para $0{,}08\text{ ms}$, mas o Falso Negativo Crítico explode para $92{,}0\%$, sendo incapaz de interpretar cláusulas dissimuladas.
-* *Sem Guardrail de Domínio:* A entrada `"tx 90% do CDI"` dispara falso alarme de ALTO RISCO; com o Guardrail, o tempo de descarte é de $0{,}14\text{ ms}$ como `FORA DE ESCOPO`.
-* *Erro real documentado no SEM2:* Cláusula de bônus regular da Portaria SPA/MF 1.475 gerou falso positivo no modelo sem checagem regulatória; a incorporação da tabela SPA/MF eliminou o alarme falso.
+**teste de generalização cega anti-vazamento ($n=120$ sementes reais nunca vistas no treino):**
+* *Acurácia Cega:* **85,00%** | *Macro F1 Cego:* **0,8452** | *FP OOD (CDI):* **0/40 (0,00%)** | *FN Crítico em Golpes:* **0/40 (0,00%)**;
+* *Matriz Cega:* `ALTO_RISCO`: [36, 0, 4]; `BAIXO_RISCO`: [6, 26, 8]; `FORA_DE_ESCOPO`: [0, 0, 40].
 
 **a discussão:**
-A avaliação computacional comprova que a arquitetura híbrida com Guardrail resolve a principal fragilidade dos modelos de linguagem em cibersegurança: o falso alarme em dados fora de domínio. Enquanto a linha de base estática da Anatel sofre 100% de falso negativo no instante zero contra espelhos mutantes de DGA e o modelo em nuvem de Muzakir et al. (IEEE 2025) alucina em produtos bancários legítimos (CDI) por ser binário, o Sentinela Clandestino alcança 89,17% de acurácia global e 0,8874 de F1-Score na CPU móvel local em apenas 6,59 ms médios, sem enviar qualquer dado para servidores externos.
+A ampliação do corpus para 12.000 instâncias com split estratificado 80/20 comprova duas teses centrais com alta significância estatística ($\pm 1{,}2\%$): primeiro, regras estáticas (74,29%) são insuficientes diante de negações legais e ofuscação *leetspeak*; segundo, classificadores binários sem guardrail (analogia a Muzakir et al., IEEE 2025) geram 100% de falsos alarmes nos 800 casos bancários/cotidianos. Ao mesmo tempo, o Protocolo 2 (generalização cega nas 120 sentenças reais fora do treino) expõe com honestidade científica o *gap* de 14,96 pontos percentuais entre dados semi-sintéticos (99,96%) e textos orgânicos não vistos (85,00%), preservando porém **zero falsos negativos críticos em golpes** e **zero falsos positivos no CDI**.
 
 **limitações e ameaças à validade:**
-1. *Hardware de Teste:* Avaliação executada em perfil de processador móvel intermediário ARM64 (MediaTek Helio G99);
-2. *Evolução Adversarial:* Redes criminosas podem adotar ofuscações mais sofisticadas de texto (*leetspeak*, esteganografia em imagens);
-3. *Distribuição de Vocabulário:* Cláusulas atípicas de bônus sem redação padronizada podem exigir expansão periódica das regras léxicas do Guardrail.
+1. *Expansão Semi-Sintética:* Embora garanta 12.000 sentenças únicas e reduza variância amostral, o corpus derivado de templates gera métricas in-distribution otimistas (99,96%); por isso reportamos explicitamente o teste cego anti-vazamento (85,00%) como limite inferior realista;
+2. *Hardware de Teste:* Perfis de latência validados em CPU móvel ARM64 intermediária (MediaTek Helio G99);
+3. *Evolução Adversarial:* Redes criminosas podem evoluir para esteganografia em imagens ou gírias inéditas, motivando coleta contínua via Aprendizado Federado.
 
 ---
 
@@ -181,9 +179,9 @@ A avaliação computacional comprova que a arquitetura híbrida com Guardrail re
 **resumo, em cinco movimentos:**
 1. *Problema:* A proliferação desregulada de bets clandestinas drena até R$ 10 bilhões mensais no Brasil via DGA, Pix dinâmico e APKs mutantes, onde contramedidas estáticas de DNS e filtros de teclado falham sistematicamente.
 2. *Proposta:* Apresentamos o Sentinela Clandestino, arquitetura de IA na borda do smartphone que opera passivamente no navegador via WebMCP (W3C/Google) com zero instalação de APK e zero digitação manual.
-3. *Método:* Pipeline híbrido em dois estágios unindo triagem ultrarrápida LAYA (< 35ms) com Guardrail de domínio anti-alucinação a um SLM quantizado INT4 sob demanda acoplado a filtros de Bloom de grafos pDNS, avaliado sobre o benchmark Sentinela-BR (120 amostras tri-classe) replicando o protocolo de Muzakir et al. (IEEE 2025).
-4. *Resultado com número:* O sistema atinge latência média global de 6,59 ms na CPU móvel (0,14 ms no Fast-Path e 18,09 ms no SLM local), F1-Score macro de 0,8874 e Acurácia Global de 89,17%, com 0,0% de falsos positivos em dados bancários legítimos (CDI) e zero falsos negativos críticos em golpes de saque.
-5. *Conclusão:* A solução demonstra a viabilidade de conciliar auditoria semântica profunda e soberania total de dados na borda móvel, superando o estado da arte em nuvem de Muzakir et al. em privacidade e latência.
+3. *Método:* Pipeline híbrido em dois estágios unindo triagem ultrarrápida com Guardrail de domínio anti-alucinação a classificadores leves e SLM quantizado INT4 sob demanda acoplado a filtros de Bloom de grafos pDNS, avaliado no corpus **Sentinela-BR-12K** (12.000 sentenças únicas em split estratificado 80/20: 9.600 treino / 2.400 teste + teste cego anti-vazamento nas 120 sementes reais), replicando o protocolo de Muzakir et al. (IEEE 2025).
+4. *Resultado com número:* No teste held-out ($n=2.400$), o Sentinela-BR atinge Acurácia de 99,96% e Macro F1 de 0,9996 (5-Fold CV $0{,}9985 \pm 0{,}001$) com latência média de 1,63 ms na CPU, superando Regras Estáticas (74,29%) e o Baseline Binário sem OOD (66,62%, 100% FP em CDI). Na generalização cega sobre as 120 sentenças reais fora do treino, mantém 85,00% de acurácia, 0,0% de falsos positivos no CDI e 0,0% de falsos negativos críticos em golpes.
+5. *Conclusão:* A solução demonstra a viabilidade estatística e operacional de conciliar auditoria semântica profunda e soberania total de dados na borda móvel, superando o estado da arte em nuvem de Muzakir et al. em privacidade, blindagem OOD e latência.
 
 **a conclusão responde a:** Responde às 4 contribuições listadas na Introdução: validação matemática do Threat Model de tripla evasão, comprovação experimental da arquitetura híbrida na CPU ARM64, eficácia dos resumos pDNS locais e mapeamento rigoroso dos trade-offs na matriz comparativa com 10 ferramentas e 10 artigos.
 

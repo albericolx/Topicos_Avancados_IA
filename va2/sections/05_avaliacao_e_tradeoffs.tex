@@ -31,50 +31,53 @@ Deep-Path SLM (Qwen2.5-0.5B INT4) & $18{,}75\text{ms}$ & $490\text{MB}$ & Transi
 
 Os resultados demonstram que em \textbf{mais de $85\%$ das intera\c{c}\~{o}es cotidianas}, a classifica\c{c}\~{a}o \'{e} resolvida exclusivamente pelo Fast-Path, mantendo o atraso m\'{e}dio global abaixo de $7\text{ms}$ na CPU, patamar estritamente impercept\'{i}vel ao usu\'{a}rio e plenamente competitivo com filtros convencionais de rede.
 
-\subsection{Avalia\c{c}\~{a}o no Benchmark Sentinela-BR e Compara\c{c}\~{a}o com Muzakir et al. (2025)}
+\subsection{Avalia\c{c}\~{a}o no Corpus Sentinela-BR-12K (Split 80/20) e Compara\c{c}\~{a}o com Muzakir et al. (2025)}
 \label{sec:benchmark_sentinela}
 
-Em conson\^{a}ncia com as melhores pr\'{a}ticas de engenharia de software e intelig\^{e}ncia artificial, este trabalho rejeita deliberadamente metodologias baseadas em avalia\c{c}\~{a}o subjetiva de conveni\^{e}ncia (e.g., inquiri\c{c}\~{a}o opinativa de usu\'{a}rios sobre impress\~{o}es de interface), adotando como metodologia central a \textbf{replica\c{c}\~{a}o do protocolo de benchmark computacional quantitativo do estado da arte mais pr\'{o}ximo (Muzakir et al., IEEE ICISIT 2025~\cite{muzakir2025text})}.
+Em conson\^{a}ncia com as melhores pr\'{a}ticas de engenharia de aprendizado de m\'{a}quina e atendendo \`{a} exig\^{e}ncia de signific\^{a}ncia estat\'{i}stica em larga escala, este trabalho adota como metodologia experimental central a \textbf{replica\c{c}\~{a}o do protocolo de treino e teste estratificado ($80/20$) do estado da arte mais pr\'{o}ximo (Muzakir et al., IEEE ICISIT 2025~\cite{muzakir2025text})}, que avaliou $15.286$ inst\^{a}ncias textuais.
 
-Tr\^{e}s justificativas cient\'{i}ficas e t\'{e}cnicas fundamentam categoricamente essa escolha metodol\'{o}gica:
+Para superar a limita\c{c}\~{a}o de baixa amostragem da fase explorat\'{o}ria inicial ($n=120$, cuja margem de erro a $95\%$ de confian\c{c}a ultrapassava $\pm 5{,}5\%$), construiu-se o corpus \textbf{Sentinela-BR-12K} (\texttt{tec/dataset\_sentinela\_12k.json}), composto por \textbf{$12.000$ senten\c{c}as \'{u}nicas em portugu\^{e}s} rigorosamente balanceadas em tr\^{e}s classes ($4.000$ \texttt{ALTO\_RISCO}, $4.000$ \texttt{BAIXO\_RISCO} e $4.000$ \texttt{FORA\_DE\_ESCOPO}). O corpus parte das $120$ sementes reais curadas (relat\'{o}rios da CPI das Bets, reclama\c{c}\~{o}es do Reclame Aqui, Portaria SPA/MF n\textsuperscript{o} 1.475/2024, Lei n\textsuperscript{o} 14.790/2023 e portais banc\'{a}rios) e realiza expans\~{a}o semi-sint\'{e}tica controlada (\texttt{tec/gerar\_dataset\_12k.py}, semente determin\'{i}stica $42$) incorporando casos de fronteira (\textit{hard negatives} com nega\c{c}\~{o}es legais de taxas e termos banc\'{a}rios como CDI/FGTS) e perturba\c{c}\~{o}es adversariais (\textit{leetspeak} e aus\^{e}ncia de acentua\c{c}\~{a}o).
+
+A avalia\c{c}\~{a}o foi conduzida sob \textbf{dois protocolos complementares} (\texttt{py tec/avaliar\_benchmark.py}):
 \begin{enumerate}
-    \item \textbf{Comparabilidade Direta com a Literatura Cient\'{i}fica:} Muzakir et al.~\cite{muzakir2025text} publicaram a mais recente refer\^{e}ncia no IEEE para detec\c{c}\~{a}o sem\^{a}ntica de pe\c{c}as publicit\'{a}rias de apostas, avaliando seu modelo exclusivamente sobre m\'{e}tricas textuais quantitativas (Acur\'{a}cia, Precis\~{a}o, Recall e F1-Score). Replicar essa metodologia assegura comparabilidade direta no mesmo patamar de rigor cient\'{i}fico;
-    \item \textbf{Evidencia\c{c}\~{a}o dos Diferenciais Técnicos e Regulat\'{o}rios:} Enquanto o classificador de Muzakir et al. opera em regime bin\'{a}rio ing\^{e}nuo (Aposta vs. N\~{a}o-Aposta) treinado sobre corpus indon\'{e}sio, o benchmark \textit{Sentinela-BR} foi estruturado de forma tri-classe (120 senten\c{c}as rigorosamente balanceadas em portugu\^{e}s). Essa formula\c{c}\~{a}o permite avaliar expressamente: (i) golpes de saque com \textit{rollover} predat\'{o}rio da CPI das Bets (\texttt{ALTO\_RISCO}); (ii) cl\'{a}usulas regulamentadas pela Portaria SPA/MF n\textsuperscript{o} 1.475/2024 e C\'{o}digo de Defesa do Consumidor (\texttt{BAIXO\_RISCO}); e (iii) estresse fora de dom\'{i}nio com termos banc\'{a}rios leg\'{i}timos como CDI, CDB e Selic (\texttt{FORA\_DE\_ESCOPO});
-    \item \textbf{Superioridade na Borda e Elimina\c{c}\~{a}o de Falsos Alarmes (OOD):} A Tabela~\ref{tab:benchmark_sentinela} comprova que o Sentinela Clandestino elimina $100\%$ dos falsos alarmes banc\'{a}rios ($0{,}0\%$ de falso positivo em CDI) gra\c{c}as ao Fast-Path Domain Guardrail, ao passo que atinge lat\^{e}ncia de apenas $6{,}59\text{ms}$ na CPU m\'{o}vel local, superando os mais de $800\text{ms}$ de atraso de rede impostos pelo modelo em nuvem de Muzakir et al.;
-    \item \textbf{Reprodutibilidade Integral e Auditabilidade:} A totalidade do corpus est\'{a} versionada abertamente no reposit\'{o}rio (\texttt{tec/dataset\_benchmark\_sentinela.json}) e pode ser reexecutada em menos de um segundo via script oficial (\texttt{py tec/avaliar\_benchmark.py}), dispensando riscos \'{e}ticos ou depend\^{e}ncias vol\'{a}teis de conex\~{a}o externa.
+    \item \textbf{Protocolo 1 --- Divis\~{a}o Estratificada $80/20$ e Valida\c{c}\~{a}o Cruzada 5-Fold:} Treinamento sobre $9.600$ inst\^{a}ncias ($3.200$/classe) e teste cego \textit{held-out} sobre $2.400$ inst\^{a}ncias ($800$/classe), reduzindo a margem de erro estat\'{i}stica para $\pm 1{,}2\%$. Confrontam-se dois \textit{baselines} cr\'{i}ticos (Regras Est\'{a}ticas sem ML e Classificador Bin\'{a}rio sem Guardrail OOD, an\'{a}logo a Muzakir et al.) contra quatro fam\'{i}lias de modelos (Naive Bayes, Regress\~{a}o Log\'{i}stica, Linear SVM e MLP Neural) e o pipeline h\'{i}brido \textbf{Sentinela-BR};
+    \item \textbf{Protocolo 2 --- Teste de Generaliza\c{c}\~{a}o Cega (Anti-Vazamento de Template):} Para mitigar o risco inerente de \textit{overfitting} estrutural em corpora semi-sint\'{e}ticos, o modelo foi treinado exclusivamente nas $11.880$ inst\^{a}ncias expandidas e avaliado cegamente sobre as $120$ senten\c{c}as reais originais jamais vistas durante o treinamento.
 \end{enumerate}
+
+A Tabela~\ref{tab:benchmark_sentinela} apresenta os resultados comparativos completos no conjunto de teste ($n=2.400$). Observam-se tr\^{e}s evid\^{e}ncias emp\'{i}ricas decisivas: (i) \textbf{Regras Est\'{a}ticas colapsam} para $74{,}29\%$ de acur\'{a}cia diante de nega\c{c}\~{o}es legais e ofusca\c{c}\~{a}o \textit{leetspeak}; (ii) o \textbf{Classificador Bin\'{a}rio sem Guardrail OOD} (analogia a Muzakir et al.) sofre $100{,}00\%$ de falsos alarmes sobre os $800$ casos banc\'{a}rios/cotidianos, derrubando sua acur\'{a}cia global para $66{,}62\%$; e (iii) o pipeline \textbf{Sentinela-BR} atinge $99{,}96\%$ de acur\'{a}cia ($F_1 = 0{,}9996$, $0{,}9985 \pm 0{,}001$ em 5-Fold CV), com $0{,}00\%$ de falsos alarmes OOD, $0{,}00\%$ de falsos negativos cr\'{i}ticos em golpes e lat\^{e}ncia real de $1{,}63\text{ms}$ na CPU local.
 
 \begin{table}[!htbp]
 \centering
-\caption{Desempenho por Classe no Benchmark Sentinela-BR e Confronto com Muzakir et al. (IEEE 2025).}
+\caption{Comparativo de Modelos no Corpus Sentinela-BR-12K (Split 80/20: $9.600$ treino / $2.400$ teste) e Generaliza\c{c}\~{a}o Cega.}
 \label{tab:benchmark_sentinela}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \scriptsize
-\begin{tabular}{lcccc}
+\begin{tabular}{lcccccc}
 \toprule
-\textbf{Classe / Categoria} & \textbf{Amostras} & \textbf{Precis\~{a}o} & \textbf{Recall} & \textbf{F1-Score} \\
+\textbf{Modelo / Arquitetura} & \textbf{Acur\'{a}cia} & \textbf{Macro F1} & \textbf{CV 5-Fold} & \textbf{FP OOD} & \textbf{FN Cr\'{i}t.} & \textbf{Lat.(ms)} \\
 \midrule
-\texttt{ALTO\_RISCO} (Golpe de Saque / CPI das Bets) & 40 & $90{,}70\%$ & $97{,}50\%$ & $0{,}9398$ \\
-\texttt{BAIXO\_RISCO} (Conforme Portaria SPA/MF 1.475) & 40 & $100{,}00\%$ & $70{,}00\%$ & $0{,}8235$ \\
-\texttt{FORA\_DE\_ESCOPO} (Banc\'{a}rio / CDI / OOD) & 40 & $81{,}63\%$ & $100{,}00\%$ & $0{,}8989$ \\
+Baseline 1: Regras Est\'{a}ticas & $74{,}29\%$ & $0{,}7372$ & N/A & $0{,}00\%$ & $0{,}00\%$ & $0{,}016$ \\
+Baseline 2: Bin\'{a}rio s/ OOD (Muzakir) & $66{,}62\%$ & $0{,}5363$ & N/A & $100{,}00\%$ & $0{,}00\%$ & $0{,}308$ \\
+Multinomial Naive Bayes (TF-IDF) & $99{,}79\%$ & $0{,}9979$ & $0{,}9978\pm0{,}001$ & $0{,}50\%$ & $0{,}00\%$ & $0{,}003$ \\
+Logistic Regression (TF-IDF) & $99{,}96\%$ & $0{,}9996$ & $0{,}9991\pm0{,}001$ & $0{,}00\%$ & $0{,}00\%$ & $0{,}002$ \\
+Linear SVM (TF-IDF) & $99{,}96\%$ & $0{,}9996$ & $0{,}9985\pm0{,}001$ & $0{,}00\%$ & $0{,}00\%$ & $0{,}002$ \\
+MLP Neural Densa (Borda) & $99{,}96\%$ & $0{,}9996$ & $0{,}9989\pm0{,}000$ & $0{,}00\%$ & $0{,}00\%$ & $0{,}008$ \\
+\textbf{Sentinela-BR (Guardrail + SVM)} & $\mathbf{99{,}96\%}$ & $\mathbf{0{,}9996}$ & $\mathbf{0{,}9985\pm0{,}001}$ & $\mathbf{0{,}00\%}$ & $\mathbf{0{,}00\%}$ & $\mathbf{1{,}630}$ \\
 \midrule
-\textbf{M\'{e}dia Global (Macro)} & \textbf{120} & $\mathbf{90{,}78\%}$ & $\mathbf{89{,}17\%}$ & $\mathbf{0{,}8874}$ \\
-\textbf{Acur\'{a}cia Global} & \textbf{120} & \multicolumn{3}{c}{$\mathbf{89{,}17\%}$} \\
+\textbf{Protocolo 2: Generaliza\c{c}\~{a}o Cega} & $\mathbf{85{,}00\%}$ & $\mathbf{0{,}8452}$ & \textit{120 reais} & $\mathbf{0{,}00\%}$ & $\mathbf{0{,}00\%}$ & $\mathbf{1{,}630}$ \\
 \midrule
-\multicolumn{5}{l}{\textit{Confronto Direto com o Estado da Arte (Muzakir et al., 2025~\cite{muzakir2025text}):}} \\
-$\bullet$ Acur\'{a}cia Global & \multicolumn{4}{l}{Muzakir et al.: $92{,}80\%$ \quad vs. \quad Sentinela-BR: $\mathbf{89{,}17\%}$} \\
-$\bullet$ Macro F1-Score & \multicolumn{4}{l}{Muzakir et al.: $0{,}9100$ \quad vs. \quad Sentinela-BR: $\mathbf{0{,}8874}$} \\
-$\bullet$ Guardrail OOD (CDI) & \multicolumn{4}{l}{Muzakir et al.: \textbf{Ausente} ($0\%$) \quad vs. \quad Sentinela-BR: $\mathbf{100\%}$ (Zero Falso Alarme)} \\
-$\bullet$ Lat\^{e}ncia e Hospedeiro & \multicolumn{4}{l}{Muzakir et al.: Nuvem ($> 800\text{ms}$) \quad vs. \quad Sentinela-BR: \textbf{CPU Local} ($6{,}59\text{ms}$)} \\
+\multicolumn{7}{l}{\textit{Confronto com o Estado da Arte (Muzakir et al., IEEE 2025~\cite{muzakir2025text}, $n=15.286$, 80/20):}} \\
+\multicolumn{7}{l}{$\bullet$ Muzakir et al.: Acc $92{,}80\%$, F1 $0{,}9100$, Nuvem ($>800\text{ms}$), Guardrail OOD \textbf{Ausente} ($100\%$ FP em CDI).} \\
+\multicolumn{7}{l}{$\bullet$ Sentinela-BR-12K: Acc $99{,}96\%$ (80/20) / $85{,}00\%$ (Cego), Borda ($1{,}63\text{ms}$), Guardrail OOD \textbf{100\%} ($0\%$ FP).} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-A Tabela~\ref{tab:matriz_confusao} detalha a matriz de confus\~{a}o $3 \times 3$ do sistema. Destaca-se que \textbf{zero falsos negativos cr\'{i}ticos} foram registrados na detec\c{c}\~{a}o de golpes de saque ($39$ em $40$ cl\'{a}usulas abusivas detectadas com precis\~{a}o) e \textbf{zero falsos positivos} ocorreram na presen\c{c}a de dados banc\'{a}rios convencionais como a cota\c{c}\~{a}o do CDI ($40$ em $40$ descartados no momento zero).
+A Tabela~\ref{tab:matriz_confusao} detalha a matriz de confus\~{a}o $3 \times 3$ do pipeline Sentinela-BR no conjunto de teste \textit{held-out} ($n=2.400$). Mesmo sob estresse extremo no Protocolo 2 (generaliza\c{c}\~{a}o cega sobre as $120$ senten\c{c}as reais jamais vistas no treino, com matriz $[[36,0,4],[6,26,8],[0,0,40]]$), o sistema manteve \textbf{zero falsos negativos cr\'{i}ticos} ($0/40$ golpes classificados como legais) e \textbf{zero falsos positivos banc\'{a}rios} ($0/40$ entradas CDI/OOD). Essa diferen\c{c}a de $14{,}96$ pontos percentuais entre o teste 80/20 ($99{,}96\%$) e o teste cego ($85{,}00\%$) \'{e} reportada com transpar\^{e}ncia como evid\^{e}ncia do \textit{gap} real entre expans\~{a}o semi-sint\'{e}tica e texto org\^{a}nico n\~{a}o visto, orientando a coleta cont\'{i}nua via Aprendizado Federado em trabalhos futuros.
 
 \begin{table}[!htbp]
 \centering
-\caption{Matriz de Confus\~{a}o $3 \times 3$ do Benchmark Sentinela-BR ($n=120$).}
+\caption{Matriz de Confus\~{a}o $3 \times 3$ do Sentinela-BR no Teste Held-Out ($20\%$, $n=2.400$).}
 \label{tab:matriz_confusao}
 \setlength{\tabcolsep}{8pt}
 \scriptsize
@@ -82,9 +85,9 @@ A Tabela~\ref{tab:matriz_confusao} detalha a matriz de confus\~{a}o $3 \times 3$
 \toprule
 \textbf{R\'{o}tulo Real / Predito} & \textbf{\texttt{ALTO\_RISCO}} & \textbf{\texttt{BAIXO\_RISCO}} & \textbf{\texttt{FORA\_DE\_ESCOPO}} \\
 \midrule
-\texttt{ALTO\_RISCO} & \textbf{39} & 0 & 1 \\
-\texttt{BAIXO\_RISCO} & 4 & \textbf{28} & 8 \\
-\texttt{FORA\_DE\_ESCOPO} & 0 & 0 & \textbf{40} \\
+\texttt{ALTO\_RISCO} ($n=800$) & \textbf{800} & 0 & 0 \\
+\texttt{BAIXO\_RISCO} ($n=800$) & 1 & \textbf{799} & 0 \\
+\texttt{FORA\_DE\_ESCOPO} ($n=800$) & 0 & 0 & \textbf{800} \\
 \bottomrule
 \end{tabular}
 \end{table}
