@@ -1,0 +1,252 @@
+{
+  "total_instancias": 12000,
+  "treino_80": 9600,
+  "teste_20": 2400,
+  "modelos_80_20": {
+    "Baseline 1: Regras Estaticas": {
+      "acuracia": 0.7429166666666667,
+      "precisao_macro": 0.7896821503663648,
+      "recall_macro": 0.7429166666666666,
+      "f1_macro": 0.7372103097876858,
+      "matriz_confusao": [
+        [
+          507,
+          0,
+          293
+        ],
+        [
+          212,
+          476,
+          112
+        ],
+        [
+          0,
+          0,
+          800
+        ]
+      ],
+      "fp_ood": 0,
+      "fp_ood_pct": 0.0,
+      "fn_critico": 0,
+      "fn_critico_pct": 0.0,
+      "latencia_ms": 0.016112916637212038,
+      "cv5_f1_mean": null,
+      "cv5_f1_std": null,
+      "tamanho_mb": 0.01
+    },
+    "Baseline 2: Binario s/ OOD (Muzakir)": {
+      "acuracia": 0.66625,
+      "precisao_macro": 0.4519654152497416,
+      "recall_macro": 0.66625,
+      "f1_macro": 0.5363208450606904,
+      "matriz_confusao": [
+        [
+          800,
+          0,
+          0
+        ],
+        [
+          1,
+          799,
+          0
+        ],
+        [
+          557,
+          243,
+          0
+        ]
+      ],
+      "fp_ood": 800,
+      "fp_ood_pct": 100.0,
+      "fn_critico": 0,
+      "fn_critico_pct": 0.0,
+      "latencia_ms": 0.3078025416956128,
+      "cv5_f1_mean": null,
+      "cv5_f1_std": null,
+      "tamanho_mb": 0.31505584716796875
+    },
+    "Multinomial Naive Bayes (TF-IDF)": {
+      "acuracia": 0.9979166666666667,
+      "precisao_macro": 0.9979218620116376,
+      "recall_macro": 0.9979166666666667,
+      "f1_macro": 0.9979161386612598,
+      "matriz_confusao": [
+        [
+          800,
+          0,
+          0
+        ],
+        [
+          1,
+          799,
+          0
+        ],
+        [
+          1,
+          3,
+          796
+        ]
+      ],
+      "fp_ood": 4,
+      "fp_ood_pct": 0.5,
+      "fn_critico": 0,
+      "fn_critico_pct": 0.0,
+      "latencia_ms": 0.0028447500274827084,
+      "cv5_f1_mean": 0.9978123256529304,
+      "cv5_f1_std": 0.0010101358765712783,
+      "tamanho_mb": 0.5792074203491211
+    },
+    "Logistic Regression (TF-IDF)": {
+      "acuracia": 0.9995833333333334,
+      "precisao_macro": 0.9995838535164377,
+      "recall_macro": 0.9995833333333334,
+      "f1_macro": 0.9995833331705728,
+      "matriz_confusao": [
+        [
+          800,
+          0,
+          0
+        ],
+        [
+          1,
+          799,
+          0
+        ],
+        [
+          0,
+          0,
+          800
+        ]
+      ],
+      "fp_ood": 0,
+      "fp_ood_pct": 0.0,
+      "fn_critico": 0,
+      "fn_critico_pct": 0.0,
+      "latencia_ms": 0.0019012916891369969,
+      "cv5_f1_mean": 0.9990622491744829,
+      "cv5_f1_std": 0.0011604228852236215,
+      "tamanho_mb": 0.41908836364746094
+    },
+    "Linear SVM (TF-IDF)": {
+      "acuracia": 0.9995833333333334,
+      "precisao_macro": 0.9995838535164377,
+      "recall_macro": 0.9995833333333334,
+      "f1_macro": 0.9995833331705728,
+      "matriz_confusao": [
+        [
+          800,
+          0,
+          0
+        ],
+        [
+          1,
+          799,
+          0
+        ],
+        [
+          0,
+          0,
+          800
+        ]
+      ],
+      "fp_ood": 0,
+      "fp_ood_pct": 0.0,
+      "fn_critico": 0,
+      "fn_critico_pct": 0.0,
+      "latencia_ms": 0.0018149999959859997,
+      "cv5_f1_mean": 0.9985416596064496,
+      "cv5_f1_std": 0.0008331865046310431,
+      "tamanho_mb": 0.4189882278442383
+    },
+    "MLP Neural Densa (Borda)": {
+      "acuracia": 0.9995833333333334,
+      "precisao_macro": 0.9995838535164377,
+      "recall_macro": 0.9995833333333334,
+      "f1_macro": 0.9995833331705728,
+      "matriz_confusao": [
+        [
+          800,
+          0,
+          0
+        ],
+        [
+          1,
+          799,
+          0
+        ],
+        [
+          0,
+          0,
+          800
+        ]
+      ],
+      "fp_ood": 0,
+      "fp_ood_pct": 0.0,
+      "fn_critico": 0,
+      "fn_critico_pct": 0.0,
+      "latencia_ms": 0.007795041650145625,
+      "cv5_f1_mean": 0.9988540021877425,
+      "cv5_f1_std": 0.00038993157137718183,
+      "tamanho_mb": 5.395295143127441
+    },
+    "Sentinela-BR (Guardrail + SVM Borda)": {
+      "acuracia": 0.9995833333333334,
+      "precisao_macro": 0.9995838535164377,
+      "recall_macro": 0.9995833333333334,
+      "f1_macro": 0.9995833331705728,
+      "matriz_confusao": [
+        [
+          800,
+          0,
+          0
+        ],
+        [
+          1,
+          799,
+          0
+        ],
+        [
+          0,
+          0,
+          800
+        ]
+      ],
+      "fp_ood": 0,
+      "fp_ood_pct": 0.0,
+      "fn_critico": 0,
+      "fn_critico_pct": 0.0,
+      "latencia_ms": 1.6299719999854763,
+      "cv5_f1_mean": 0.9985416596064496,
+      "cv5_f1_std": 0.0008331865046310431,
+      "tamanho_mb": 0.4189882278442383
+    }
+  },
+  "generalizacao_cega_120_reais": {
+    "acuracia": 0.85,
+    "precisao_macro": 0.8754578754578755,
+    "recall_macro": 0.85,
+    "f1_macro": 0.845164261919299,
+    "matriz_confusao": [
+      [
+        36,
+        0,
+        4
+      ],
+      [
+        6,
+        26,
+        8
+      ],
+      [
+        0,
+        0,
+        40
+      ]
+    ],
+    "fp_ood": 0,
+    "fp_ood_pct": 0.0,
+    "fn_critico": 0,
+    "fn_critico_pct": 0.0,
+    "latencia_ms": 2.178210833032305
+  }
+}

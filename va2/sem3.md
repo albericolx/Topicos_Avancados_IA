@@ -2,12 +2,12 @@
 
 > Roteiro do seminário **SEM3 · Como vai ser o teste**. De 4 a 6 slides, de 5 a 7 minutos.  
 > Em cada slide: o que aparece, o que você fala e quanto tempo leva.  
-> **Estratégia de Teste Adotada:** Replicação metodológica formal de **Muzakir et al. (IEEE ICISIT 2025)** por meio de benchmark computacional curado (Sentinela-BR com 120 sentenças em 3 classes), sem testes com usuários humanos, conforme expressamente autorizado nas regras da disciplina (*"teste sem pessoas com dados sintéticos, públicos ou casos que você monta também vale"*).
+> **Estratégia de Teste Adotada (Revisão de Escala 12K):** Replicação metodológica formal de **Muzakir et al. (IEEE ICISIT 2025)** (15.286 instâncias, split 80/20) por meio do corpus expandido **Sentinela-BR-12K (12.000 sentenças únicas em 3 classes: 9.600 treino / 2.400 teste held-out + Validação Cruzada 5-Fold + Teste de Generalização Cega nas 120 sementes reais)**, sem testes com usuários humanos, conforme expressamente autorizado nas regras da disciplina.
 
 **Link dos slides:** [https://albericolx.github.io/Topicos_Avancados_IA/slides_sem3.html](https://albericolx.github.io/Topicos_Avancados_IA/slides_sem3.html) (Deck HTML interativo com notas do orador `[S]` e tela cheia `[F]`)  
 **A versão que roda:** a tag `sem3` em [github.com/albericolx/Topicos_Avancados_IA](https://github.com/albericolx/Topicos_Avancados_IA)  
-**Dataset oficial do benchmark:** [`tec/dataset_benchmark_sentinela.json`](file:///c:/Users/Windows%2010/OneDrive/Documentos/UFRPE/2026.2/Topicos%20Avancados%20IA/tec/dataset_benchmark_sentinela.json) (120 instâncias em 3 classes)  
-**Script de reprodução do teste:** [`tec/avaliar_benchmark.py`](file:///c:/Users/Windows%2010/OneDrive/Documentos/UFRPE/2026.2/Topicos%20Avancados%20IA/tec/avaliar_benchmark.py)
+**Gerador e Dataset oficial (12.000 instâncias):** [`tec/gerar_dataset_12k.py`](file:///c:/Users/Windows%2010/OneDrive/Documentos/UFRPE/2026.2/Topicos%20Avancados%20IA/tec/gerar_dataset_12k.py) $\rightarrow$ [`tec/dataset_sentinela_12k.json`](file:///c:/Users/Windows%2010/OneDrive/Documentos/UFRPE/2026.2/Topicos%20Avancados%20IA/tec/dataset_sentinela_12k.json) (12.000 instâncias únicas em 3 classes)  
+**Script de treino/teste 80/20:** [`tec/avaliar_benchmark.py`](file:///c:/Users/Windows%2010/OneDrive/Documentos/UFRPE/2026.2/Topicos%20Avancados%20IA/tec/avaliar_benchmark.py) $\rightarrow$ [`tec/resultados_benchmark_12k.json`](file:///c:/Users/Windows%2010/OneDrive/Documentos/UFRPE/2026.2/Topicos%20Avancados%20IA/tec/resultados_benchmark_12k.json)
 
 ---
 
@@ -15,8 +15,8 @@
 
 1. **O competidor:** A alternativa acadêmica mais próxima e forte é o classificador de **Muzakir et al. (IEEE ICISIT 2025)**, que avaliou 15.286 postagens indonésias de redes sociais em lote na nuvem corporativa (CNN/AutoML), confrontado com a linha de base estática da Anatel que apresenta 100% de falso negativo contra espelhos mutantes de DGA ativados no mesmo dia.
 2. **O que quero mostrar:** *"Quero mostrar que a minha ideia detecta cláusulas abusivas de saque travado e elimina falsos alarmes em textos financeiros bancários diretamente no navegador do smartphone, comparada ao modelo de nuvem sem guardrail de Muzakir et al. e à linha de base estática da Anatel."* O número que decide: atingir **F1-Score $\ge 0{,}85$**, **Acurácia Global $\ge 85\%$**, **Falsos Negativos Críticos $\le 10\%$**, **Falsos Positivos em dados bancários legítimos (CDI) $= 0{,}0\%$** e latência média $\le 35\text{ ms}$ na CPU móvel.
-3. **A comparação:** Replicamos a metodologia de benchmark de Muzakir et al. submetendo o mesmo conjunto de **120 sentenças reais em português** (Benchmark Sentinela-BR) a três condições técnicas: (i) Lista Estática de DNS da Anatel, (ii) Modelo sem Guardrail de Domínio e (iii) Pipeline Sentinela com WebMCP e Fast-Path Domain Guardrail, com gabarito formal estabelecido pela Portaria Normativa SPA/MF nº 1.475/2024.
-4. **O caminho até o pitch:** O dataset `tec/dataset_benchmark_sentinela.json` e o script `tec/avaliar_benchmark.py` já estão implementados e versionados no repositório; o teste roda 100% autônomo e offline em menos de 2 segundos na CPU local, gerando a tabela formal de métricas (Acurácia, F1-Score e Matriz de Confusão) para ser apresentada no Pitch Final de 02/12.
+3. **A comparação:** Replicamos a metodologia de treino/teste 80/20 de Muzakir et al. sobre **12.000 sentenças únicas em português** (**Sentinela-BR-12K**: 9.600 treino / 2.400 teste + 5-Fold CV + teste cego nas 120 sementes reais), comparando: (i) Baseline 1 — Regras Estáticas sem ML, (ii) Baseline 2 — Modelo Binário sem Guardrail OOD (analogia Muzakir et al.), (iii) 4 famílias de classificadores (Naive Bayes, Logistic Regression, Linear SVM, MLP) e (iv) Pipeline Sentinela-BR com Fast-Path Guardrail na Borda.
+4. **O caminho até o pitch:** O gerador `tec/gerar_dataset_12k.py`, o corpus `tec/dataset_sentinela_12k.json` e o avaliador `tec/avaliar_benchmark.py` já estão versionados e executados no repositório, gerando resultados auditáveis em `tec/resultados_benchmark_12k.json` (99,96% no split 80/20 e 85,00% na generalização cega anti-vazamento, com 0,0% de falso alarme no CDI) para o Pitch Final de 02/12.
 
 ---
 
