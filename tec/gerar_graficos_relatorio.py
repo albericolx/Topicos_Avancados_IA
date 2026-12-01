@@ -17,6 +17,7 @@ import warnings
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import log_loss
@@ -218,6 +219,132 @@ def gerar_grafico_perda(dados: list, caminho_saida: str) -> dict:
     }
 
 
+def gerar_diagrama_arquitetura(caminho_saida: str):
+    """Figura 1 (Seção 4): Diagrama de Blocos da Arquitetura Híbrida Sentinela Clandestino."""
+    fig, ax = plt.subplots(figsize=(9.2, 6.2), dpi=300)
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 100)
+    ax.axis("off")
+
+    def caixa(x, y, w, h, titulo, subtitulo, fc, ec, tc="#0f172a", sub_c="#334155", lw=1.3, fs_t=8.6, fs_s=7.3):
+        box = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.6,rounding_size=1.8",
+                             facecolor=fc, edgecolor=ec, linewidth=lw)
+        ax.add_patch(box)
+        ax.text(x + w / 2, y + h * 0.66, titulo, ha="center", va="center",
+                fontsize=fs_t, fontweight="bold", color=tc)
+        if subtitulo:
+            ax.text(x + w / 2, y + h * 0.28, subtitulo, ha="center", va="center",
+                    fontsize=fs_s, color=sub_c, linespacing=1.25)
+
+    def seta(x1, y1, x2, y2, cor="#334155", rotulo="", rx=None, ry=None, rad=0.0, fs=7.0, rc="#334155"):
+        arr = FancyArrowPatch((x1, y1), (x2, y2),
+                              connectionstyle=f"arc3,rad={rad}",
+                              arrowstyle="-|>,head_length=6,head_width=3.5",
+                              color=cor, linewidth=1.3)
+        ax.add_patch(arr)
+        if rotulo:
+            tx = (x1 + x2) / 2 if rx is None else rx
+            ty = (y1 + y2) / 2 if ry is None else ry
+            ax.text(tx, ty, rotulo, ha="center", va="center", fontsize=fs,
+                    fontweight="bold", color=rc,
+                    bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="none", alpha=0.92))
+
+    # Título geral
+    ax.text(50, 97.2, "Arquitetura Híbrida na Borda — Sentinela Clandestino",
+            ha="center", va="center", fontsize=11.5, fontweight="bold", color="#0f172a")
+
+    # Moldura externa de soberania On-Device (LGPD)
+    moldura = FancyBboxPatch((2.0, 3.0), 96.0, 90.0, boxstyle="round,pad=0.5,rounding_size=2.2",
+                             facecolor="#f8fafc", edgecolor="#0284c7", linewidth=1.6, linestyle="--")
+    ax.add_patch(moldura)
+    ax.text(50, 91.0, "FRONTEIRA 100% ON-DEVICE (NAVEGADOR MÓVEL · MODO AVIÃO · ZERO TELEMETRIA · LGPD)",
+            ha="center", va="center", fontsize=7.8, fontweight="bold", color="#0369a1",
+            bbox=dict(boxstyle="round,pad=0.3", fc="#e0f2fe", ec="#0284c7", lw=0.8))
+
+    # 1. Camada de Entrada (WebMCP)
+    caixa(15, 76.5, 42, 10.5,
+          "1. Captura Passiva no Navegador (WebMCP)",
+          "Inspeção passiva do DOM (formulários Pix, regras de bônus, APK)\nZero-Installation · Zero-Typing",
+          fc="#eff6ff", ec="#2563eb", tc="#1e3a8a")
+
+    # Seta 1 -> Guardrail
+    seta(36, 76.0, 36, 68.5, cor="#2563eb")
+
+    # Faixa Estágio 1: Fast-Path
+    faixa1 = FancyBboxPatch((4.5, 39.5), 60.0, 29.0, boxstyle="round,pad=0.4,rounding_size=1.8",
+                            facecolor="#f0fdf4", edgecolor="#16a34a", linewidth=1.1, linestyle=":")
+    ax.add_patch(faixa1)
+    ax.text(6.0, 66.8, "ESTÁGIO 1 · FAST-PATH (Triagem Ultrarrápida < 35 ms)",
+            ha="left", va="center", fontsize=7.4, fontweight="bold", color="#15803d")
+
+    # 2A. Domain Guardrail
+    caixa(7.0, 54.5, 55.0, 10.0,
+          "2A. Fast-Path Domain Guardrail (M_escopo · 0,14 ms)",
+          "Descarta finanças legítimas (CDI, CDB, FGTS, Selic) e textos cotidianos",
+          fc="#faf5ff", ec="#7c3aed", tc="#5b21b6")
+
+    # Saída OOD (direita)
+    caixa(71.0, 54.5, 24.5, 10.0,
+          "FORA DE ESCOPO",
+          "Descarte preventivo\n0,0% Falso Alarme (CDI)",
+          fc="#f3e8ff", ec="#7c3aed", tc="#5b21b6", fs_t=8.2, fs_s=7.1)
+    seta(62.5, 59.5, 70.4, 59.5, cor="#7c3aed", rotulo="OOD", ry=61.8, rc="#6d28d9")
+
+    # Seta 2A -> 2B
+    seta(34.5, 54.0, 34.5, 49.8, cor="#16a34a", rotulo="Pertinente", rx=42.0, ry=52.0, rc="#15803d")
+
+    # 2B. LAYA + Filtro de Bloom pDNS
+    caixa(7.0, 40.5, 55.0, 8.8,
+          "2B. Triagem LAYA + Filtro de Bloom pDNS (< 2 MB, < 2 ms)",
+          "Classificação inicial de URLs/DGA e topologia de ASNs locais (mmap)",
+          fc="#dcfce7", ec="#16a34a", tc="#14532d")
+
+    # Saída Baixo Risco (direita)
+    caixa(71.0, 40.5, 24.5, 8.8,
+          "BAIXO RISCO",
+          "Conforme SPA/MF 1.475\nNavegação liberada",
+          fc="#d1fae5", ec="#059669", tc="#065f46", fs_t=8.2, fs_s=7.1)
+    seta(62.5, 44.9, 70.4, 44.9, cor="#059669", rotulo="P ≤ 0,15", ry=47.2, rc="#047857")
+
+    # Seta 2B -> Estágio 2
+    seta(34.5, 40.0, 34.5, 33.8, cor="#d97706", rotulo="Suspeita / Ambiguidade / APK", rx=49.0, ry=36.8, rc="#b45309")
+
+    # Faixa Estágio 2: Deep-Path Sob Demanda
+    faixa2 = FancyBboxPatch((4.5, 19.0), 91.0, 14.5, boxstyle="round,pad=0.4,rounding_size=1.8",
+                            facecolor="#fff7ed", edgecolor="#ea580c", linewidth=1.1, linestyle=":")
+    ax.add_patch(faixa2)
+    ax.text(6.0, 31.8, "ESTÁGIO 2 · DEEP-PATH SOB DEMANDA (Acordado só em ~10% dos casos · munmap imediato)",
+            ha="left", va="center", fontsize=7.4, fontweight="bold", color="#c2410c")
+
+    # 3A. SLM Local INT4
+    caixa(6.5, 20.5, 48.0, 9.5,
+          "3A. SLM Local INT4 (Qwen2.5-0.5B · 18,75 ms · 490 MB)",
+          "Auditoria semântica de rollover (>20x), taxas Pix e manifesto APK",
+          fc="#ffedd5", ec="#ea580c", tc="#9a3412")
+
+    # 3B. Schema Pydantic v2
+    caixa(60.5, 20.5, 33.0, 9.5,
+          "3B. Schema Pydantic v2",
+          "Validação estrita JSON tipado\n(AuditoriaEvidencia · 0 alucinação)",
+          fc="#fef3c7", ec="#d97706", tc="#92400e")
+
+    seta(55.0, 25.2, 59.9, 25.2, cor="#ea580c")
+
+    # 4. Painel Transparente de Evidências (Waze)
+    caixa(15.0, 5.5, 70.0, 9.5,
+          "4. Painel Transparente de Evidências (Paradigma Waze · ALTO RISCO)",
+          "Expõe a cláusula exata de retenção/calote + retardo pedagógico de 3 s (autonomia informada do cidadão)",
+          fc="#fee2e2", ec="#dc2626", tc="#991b1b")
+
+    seta(77.0, 20.0, 62.0, 15.5, cor="#dc2626", rotulo="Veredito ALTO_RISCO", rx=77.5, ry=17.4, rc="#b91c1c")
+
+    plt.tight_layout()
+    plt.savefig(caminho_saida, dpi=300)
+    plt.close()
+
+
 def main():
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     pasta_figs = os.path.join(raiz, "va2", "figures")
@@ -228,13 +355,16 @@ def main():
     with open(os.path.join(raiz, "tec", "dataset_sentinela_12k.json"), "r", encoding="utf-8") as f:
         dados = json.load(f)
 
+    fig0 = os.path.join(pasta_figs, "fig_arquitetura_sentinela.png")
     fig1 = os.path.join(pasta_figs, "fig_comparacao_acuracia.png")
     fig2 = os.path.join(pasta_figs, "fig_curva_perda.png")
 
+    gerar_diagrama_arquitetura(fig0)
     gerar_grafico_acuracia(resultados, fig1)
     stats_perda = gerar_grafico_perda(dados, fig2)
 
     print("Gráficos gerados com sucesso:")
+    print("  0.", fig0)
     print("  1.", fig1)
     print("  2.", fig2)
     print("Estatísticas reais da curva de perda:", json.dumps(stats_perda, indent=2))
