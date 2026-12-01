@@ -92,6 +92,34 @@ A Tabela~\ref{tab:matriz_confusao} detalha a matriz de confus\~{a}o $3 \times 3$
 \end{tabular}
 \end{table}
 
+\subsection{An\'{a}lise Gr\'{a}fica Comparativa e Curvas de Perda (Treino vs. Valida\c{c}\~{a}o)}
+\label{sec:analise_grafica}
+
+A Figura~\ref{fig:comparacao_acuracia} sintetiza visualmente o confronto de Acur\'{a}cia Global e Macro F1-Score entre o concorrente mais pr\'{o}ximo da literatura (Muzakir et al.~\cite{muzakir2025text}), os \textit{baselines} de abla\c{c}\~{a}o e os dois protocolos do Sentinela-BR. Observa-se claramente o impacto da aus\^{e}ncia de \textit{guardrail} de dom\'{i}nio: quando o paradigma bin\'{a}rio de Muzakir et al. \'{e} submetido a um cen\'{a}rio realista contendo termos banc\'{a}rios e cotidianos (\texttt{FORA\_DE\_ESCOPO}), sua acur\'{a}cia cai drasticamente para $66{,}62\%$ (Macro F1 de $53{,}63\%$) devido a $100\%$ de falsos alarmes em entradas OOD. Regras est\'{a}ticas atingem apenas $74{,}29\%$ por falharem em nega\c{c}\~{o}es legais e ofusca\c{c}\~{a}o \textit{leetspeak}. Em contrapartida, o Sentinela-BR supera a meta pr\'{e}-registrada de $85\%$ tanto no teste cego anti-vazamento sobre as $120$ sementes reais ($85{,}00\%$) quanto no split $80/20$ em larga escala ($99{,}96\%$), operando integralmente na CPU local ($1{,}63\text{ms}$) com $0{,}0\%$ de falsos alarmes no CDI.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/fig_comparacao_acuracia.png}
+    \caption{Compara\c{c}\~{a}o gr\'{a}fica de Acur\'{a}cia Global e Macro F1-Score entre o concorrente mais pr\'{o}ximo (Muzakir et al., IEEE 2025~\cite{muzakir2025text}), baselines de abla\c{c}\~{a}o e o Sentinela-BR nos dois protocolos experimentais (Split $80/20$ e Teste Cego anti-vazamento).}
+    \label{fig:comparacao_acuracia}
+\end{figure}
+
+Para auditar a din\^{a}mica de aprendizado e descartar memoriza\c{c}\~{a}o descontrolada (\textit{overfitting}) durante a fase de treinamento no corpus de $12.000$ inst\^{a}ncias, a Figura~\ref{fig:curva_perda} apresenta as curvas reais da fun\c{c}\~{a}o de perda (\textit{Cross-Entropy Loss}) do classificador neural denso (MLP) ao longo de $25$ \'{e}pocas sobre a divis\~{a}o estratificada $80/20$ ($9.600$ exemplos de treino e $2.400$ exemplos de valida\c{c}\~{a}o/teste \textit{held-out}).
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/fig_curva_perda.png}
+    \caption{Evolu\c{c}\~{a}o das curvas de perda (\textit{Cross-Entropy Loss}) de Treino ($80\%$, $n=9.600$) e Valida\c{c}\~{a}o/Teste ($20\%$, $n=2.400$) ao longo de $25$ \'{e}pocas no corpus Sentinela-BR-12K, evidenciando converg\^{e}ncia r\'{a}pida e aus\^{e}ncia de \textit{overfitting}.}
+    \label{fig:curva_perda}
+\end{figure}
+
+O comportamento conjunto de ambas as curvas na Figura~\ref{fig:curva_perda} divide-se em tr\^{e}s regimes bem definidos:
+\begin{itemize}
+    \item \textbf{Fase 1 --- Queda Acelerada (\'{E}pocas 1 a 4):} Na primeira \'{e}poca, a perda inicial j\'{a} parte de patamar reduzido ($\mathcal{L}_{\text{treino}} = 0{,}0295$ e $\mathcal{L}_{\text{val}} = 0{,}0310$), caindo abruptamente com a separa\c{c}\~{a}o r\'{a}pida dos espa\c{c}os lexicais de golpe (\textit{rollover}, taxas Pix) e finan\c{c}as convencionais (CDI/FGTS);
+    \item \textbf{Fase 2 --- Converg\^{e}ncia Conjunta (\'{E}pocas 5 a 12):} Na \'{e}poca 5, ambas as curvas rompem o limiar de $0{,}006$ ($\mathcal{L}_{\text{treino}} = 0{,}0030$ e $\mathcal{L}_{\text{val}} = 0{,}0057$), descendo de forma estritamente monot\^{o}nica e paralela, o que indica que os pesos sin\'{a}pticos generalizam corretamente para os $2.400$ casos nunca vistos durante o gradiente;
+    \item \textbf{Fase 3 --- Estabiliza\c{c}\~{a}o sem Overfitting (\'{E}pocas 13 a 25):} A curva de valida\c{c}\~{a}o n\~{a}o apresenta inflex\~{a}o ascendente (sinal cl\'{a}ssico de \textit{overfitting}), estabilizando em $\mathcal{L}_{\text{val}} = 0{,}0032$ frente a $\mathcal{L}_{\text{treino}} = 0{,}0003$ na \'{e}poca 25 (\textit{gap} final residual de apenas $0{,}0028$). Essa estabilidade confirma a coer\^{e}ncia matem\'{a}tica do treinamento, enquanto a diferen\c{c}a para o teste cego nas $120$ sementes reais ($85{,}00\%$) delimita honestamente o limite de generaliza\c{c}\~{a}o fora da distribui\c{c}\~{a}o dos templates.
+\end{itemize}
+
 \subsection{Pegada Energ\'{e}tica e Preven\c{c}\~{a}o contra o Low Memory Killer}
 
 Um dos maiores desafios de arquiteturas neurais embarcadas reside na conviv\^{e}ncia harm\^{o}nica com o subsistema de gerenciamento de mem\'{o}ria do Android. A manuten\c{c}\~{a}o cont\'{i}nua de um modelo autoregressivo na mem\'{o}ria RAM faria com que o \textit{Low Memory Killer} (LMK) abortasse o servi\c{c}o de seguran\c{c}a sempre que o usu\'{a}rio iniciasse um jogo ou aplicativo com alto consumo de recursos.
