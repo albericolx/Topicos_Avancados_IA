@@ -11,6 +11,15 @@ A intera\c{c}\~{a}o obedece a dois princ\'{i}pios operacionais estritos:
     \item \textbf{Execu\c{c}\~{a}o Local no Contexto do Navegador (\textit{Zero-Installation}):} O WebMCP permite o registro de ferramentas declarativas e imperativas executadas diretamente na mem\'{o}ria da aba web, articulando a acelera\c{c}\~{a}o de hardware (WebGPU/NPU) com modelos neurais quantizados locais sem exfiltra\c{c}\~{a}o de telemetria.
 \end{enumerate}
 
+A Figura~\ref{fig:arquitetura_sentinela} apresenta o diagrama de blocos completo da arquitetura h\'{i}brida em dois est\'{a}gios do Sentinela Clandestino, destacando a fronteira estrita de execu\c{c}\~{a}o \textit{on-device} (conformidade integral com a LGPD), o desvio preventivo de entradas fora de dom\'{i}nio (\texttt{FORA\_DE\_ESCOPO}) em $0{,}14\text{ms}$ e o acionamento sob demanda do SLM quantizado com valida\c{c}\~{a}o formal Pydantic~v2.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig_arquitetura_sentinela.png}
+    \caption{Diagrama de blocos da arquitetura h\'{i}brida na borda do Sentinela Clandestino: captura passiva via WebMCP, Est\'{a}gio~1 (Fast-Path Domain Guardrail + LAYA + Filtro de Bloom pDNS), Est\'{a}gio~2 sob demanda (SLM INT4 + Schema Pydantic~v2) e Painel Transparente de Evid\^{e}ncias (Paradigma Waze).}
+    \label{fig:arquitetura_sentinela}
+\end{figure}
+
 \subsection{Est\'{a}gio 1: Fast-Path com Modelo de Decis\~{a}o LAYA e WebMCP}
 
 Para assegurar navega\c{c}\~{a}o instant\^{a}nea ($< 50\text{ms}$), a triagem superficial \'{e} realizada no momento zero do carregamento:
