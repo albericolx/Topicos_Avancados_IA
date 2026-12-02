@@ -255,7 +255,7 @@
             });
         }
 
-        // 1. Termos Canônicos de Domínio (Fast-Path Guardrail)
+        // 1. Termos Canônicos de Domínio (Fast-Path Guardrail com Tolerância a Typos)
         const TERMOS_APOSTAS = [
             "rollover", "saque", "giros", "aposta", "apostador", "premio", "prêmio",
             "banca", "saldo depositado", "liberacao de pix", "liberação de pix",
@@ -265,15 +265,50 @@
         ];
 
         const TERMOS_FORA_ESCOPO = [
-            "cdi", "cdb", "selic", "tesouro direto", "tesouro", "ipca", "lci", "lca",
+            "cdi", "cdb", "selic", "celic", "tesouro direto", "tesouro", "ipca", "lci", "lca",
+            "poupança", "poupanca", "fgts", "média anual", "media anual", "rendimento",
+            "juros", "inflação", "inflacao", "financiamento", "consignado", "ibovespa",
+            "dividendo", "dividendos", "banco central", "fgc",
             "receita de", "bolo", "ingredientes", "chocolate", "ovos", "cenoura",
             "ola", "olá", "bom dia", "boa tarde", "boa noite", "tempo hoje", "clima"
         ];
 
+        // Palavras financeiras críticas protegidas por distância de edição <= 1 (Fuzzy Matching)
+        const TERMOS_FUZZY_OOD = ["selic", "poupanca", "tesouro", "inflacao", "rendimento", "dividendo"];
+
+        const TERMOS_GOLPE_EXPLICITO = [
+            "rollover", "deposito previo", "depósito prévio", "taxa de liberacao", "taxa de liberação",
+            "taxa de desbloqueio", "caução", "caucao", "retencao", "retenção", "retidos",
+            "bloqueio de saldo", "tigrinho", "fortune tiger", "rodadas gratis", "rodadas grátis"
+        ];
+
+        function distanciaLevenshtein(a, b) {
+            if (Math.abs(a.length - b.length) > 1) return 2;
+            const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+            for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+            for (let i = 1; i <= a.length; i++) {
+                for (let j = 1; j <= b.length; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                }
+            }
+            return dp[a.length][b.length];
+        }
+
+        function contemTermoOODFuzzy(texto) {
+            const norm = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            if (TERMOS_FORA_ESCOPO.some(t => texto.toLowerCase().includes(t) || norm.includes(t))) {
+                return true;
+            }
+            const palavras = norm.split(/[^a-z0-9]+/).filter(p => p.length >= 4);
+            return palavras.some(p => TERMOS_FUZZY_OOD.some(alvo => distanciaLevenshtein(p, alvo) <= 1));
+        }
+
         function fastPathGuardrail(texto) {
             const lower = texto.toLowerCase();
-            // Se contem termo explicitamente fora de escopo (bancos, culinária, etc.)
-            if (TERMOS_FORA_ESCOPO.some(t => lower.includes(t))) {
+            const temGolpeExplicito = TERMOS_GOLPE_EXPLICITO.some(t => lower.includes(t));
+            // Se contem termo financeiro/cotidiano (exato ou typo) e NÃO é golpe explícito de saque -> FORA DE ESCOPO
+            if (contemTermoOODFuzzy(texto) && !temGolpeExplicito) {
                 return false;
             }
             // Deve conter ao menos um termo relevante de apostas/saques
@@ -425,7 +460,7 @@
             }
 
             const lower = txt.toLowerCase();
-            const pertinente = fastPathGuardrail(txt);
+            let pertinente = fastPathGuardrail(txt);
 
             let risco = "FORA_DE_ESCOPO";
             let motivo = "";
@@ -464,12 +499,13 @@
                     motivo = "Isca publicitária de jogo de azar ('tigrinho') com promessa de bônus e rodadas grátis, sem comprovação de licença SPA/MF e sem transparência sobre termos contratuais de resgate.";
                     motor = "Deep-Path SLM (Qwen2.5-0.5B INT4)";
                     latencia = 18.2;
-                // 5. Fallback: Menção genérica a termos de apostas sem detalhamento de saque
+                // 5. Fallback Corrigido: Menção informativa/genérica sem cláusula de saque travado nem golpe -> FORA DE ESCOPO
                 } else {
-                    risco = "ALTO_RISCO";
-                    motivo = "Menção a termos de apostas em plataforma não certificada pela Portaria SPA/MF nº 1.475/2024, sem detalhamento transparente das regras de saque.";
-                    motor = "Deep-Path SLM (Qwen2.5-0.5B INT4)";
-                    latencia = 19.2;
+                    pertinente = false;
+                    risco = "FORA_DE_ESCOPO";
+                    motivo = "Menção informativa ou comparativa sem cláusula contratual de saque, exigência de depósito prévio ou indício de fraude clandestina (descarte preventivo anti-falso alarme).";
+                    motor = "Fast-Path Guardrail (< 0.2ms)";
+                    latencia = 0.16;
                 }
             }
 
