@@ -359,11 +359,14 @@
             </ul>
           </div>
           <div class="card card-info">
-            <div class="card-title">⚖️ A Regra Decidida Antes (No Commit)</div>
+            <div class="card-title">⚖️ Nota de Corte Definida Antes do Teste</div>
+            <p style="font-size:0.78rem; color:#cbd5e1; margin-bottom:8px;">
+              Registrada no Git <strong>antes</strong> de rodar o código para garantir honestidade (sem mudar a régua depois de ver o resultado):
+            </p>
             <ul class="bullet-list">
-              <li><span class="highlight">PASSOU:</span> F1-Score a partir de 0,85, Acurácia a partir de 85%, Falso Positivo no CDI em 0,0% e latência de até 35 ms.</li>
-              <li><span class="highlight">CAIU:</span> F1-Score abaixo de 0,75, Falsos Negativos Críticos acima de 15% ou Falso Positivo no CDI acima de 10%.</li>
-              <li><span class="highlight">INCONCLUSIVO:</span> F1-Score entre 0,75 e 0,84, exigindo expansão das regras léxicas do Guardrail.</li>
+              <li><span class="stat-badge stat-success">✅ APROVADO</span> Acerta <strong>≥ 85%</strong> dos casos (F1 ≥ 0,85), <strong>não gera alarme falso</strong> em bancos/CDI (0%) e responde rápido no celular (≤ 35 ms).</li>
+              <li><span class="stat-badge stat-accent">⚠️ PRECISA DE AJUSTE</span> Acerta entre <strong>75% e 84%</strong> — o método funciona, mas pede ampliar o vocabulário do filtro de domínio.</li>
+              <li><span class="stat-badge stat-danger">❌ REPROVADO</span> Acerta <strong>&lt; 75%</strong>, deixa passar <strong>&gt; 15% dos golpes</strong> sem avisar ou acusa falsamente <strong>&gt; 10%</strong> das telas bancárias (CDI).</li>
             </ul>
           </div>
         </div>

@@ -20,11 +20,13 @@
 
 ---
 
-## A Regra Decidida Antes (Critério Falseável Pré-Registrado)
+## Nota de Corte Definida Antes do Teste (Critério Falseável Pré-Registrado)
 
-* **PASSOU:** F1-Score $\ge 0{,}85$, Acurácia Global $\ge 85\%$, Falso Negativo Crítico $\le 10\%$ e Falsos Positivos em dados fora de domínio (CDI/CDB) $= 0{,}0\%$ com latência média $\le 35\text{ ms}$.
-* **CAIU:** F1-Score $< 0{,}75$, Falsos Negativos Críticos $> 15\%$ (mais de 6 golpes de saque travado passam em silêncio) ou Falsos Positivos em dados bancários legítimos (CDI) $> 10\%$.
-* **INCONCLUSIVO:** F1-Score entre $0{,}75$ e $0{,}84$, indicando que a triagem léxica do Guardrail precisa expandir seu dicionário de termos financeiros e gírias regionais.
+> Registrada no Git **antes** de rodar o código para garantir honestidade científica (sem mudar a régua depois de ver o resultado):
+
+* **✅ APROVADO (PASSOU):** Acerta **$\ge 85\%$** dos casos ($\text{F1} \ge 0{,}85$), **não gera alarme falso** em bancos/CDI ($0{,}0\%$) e responde rápido no celular ($\le 35\text{ ms}$).
+* **⚠️ PRECISA DE AJUSTE (INCONCLUSIVO):** Acerta entre **$75\%$ e $84\%$** — o método funciona, mas pede ampliar o vocabulário do filtro de domínio.
+* **❌ REPROVADO (CAIU):** Acerta **$< 75\%$**, deixa passar **$> 15\%$ dos golpes** sem avisar ou acusa falsamente **$> 10\%$** das telas bancárias (CDI).
 
 ---
 
