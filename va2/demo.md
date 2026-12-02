@@ -10,10 +10,10 @@
 
 * **Link do Deck de Slides:** [https://albericolx.github.io/Topicos_Avancados_IA/slides_demo.html](https://albericolx.github.io/Topicos_Avancados_IA/slides_demo.html) (Deck interativo 16:9, autoexplicativo, com notas de orador `[S]` e tela cheia `[F]`)
 * **Link da Demo Interativa ao Vivo (WebMCP Client):** [https://albericolx.github.io/Topicos_Avancados_IA/](https://albericolx.github.io/Topicos_Avancados_IA/) (100% funcional no smartphone e notebook)
-* **Link do Vídeo de Reserva (Backup de 1 a 2 min):** [Google Drive · Vídeo de Reserva da Demonstração](https://drive.google.com/file/d/1_vf7ywjBH7jxqrAuSG4_7FV8GUc6DbA6/view?usp=sharing) (Acesso público sem login · ~1 min 20 s)
+* **Link do Vídeo de Reserva (Backup de 1 a 2 min):** [Google Drive · Vídeo de Reserva da Demonstração](https://drive.google.com/file/d/1EptycSyAEvHWqGdcCB2dCTaUWtRlLlYP/view?usp=sharing) (Acesso público sem login · Demonstração da aplicação WebMCP + Benchmark 12K 80/20)
 * **Repositório Oficial:** [github.com/albericolx/Topicos_Avancados_IA](https://github.com/albericolx/Topicos_Avancados_IA)
 * **Versão Versionada no Git:** Tag `demo` (branch `main` e `gh-pages`)
-* **Artigo Científico Base (Springer LNCS):** [`va2/main.pdf`](main.pdf) (12 páginas compiladas, 0 erros)
+* **Artigo Científico Base (Springer LNCS):** [`va2/main.pdf`](main.pdf) (22 páginas compiladas, 0 erros, 3 figuras e 5 tabelas)
 
 ---
 
@@ -95,15 +95,15 @@
 
 ## 3 · O Vídeo de Reserva (Backup de 1 a 2 Minutos)
 
-* **Link Público de Abertura Imediata:** [Google Drive · Vídeo Oficial Sentinela Clandestino](https://drive.google.com/file/d/1_vf7ywjBH7jxqrAuSG4_7FV8GUc6DbA6/view?usp=sharing)
-* **Duração Exata:** 1 minuto e 22 segundos
-* **Objetivo de Contingência:** Se por qualquer motivo técnico (queda de energia na sala, travamento de hardware) a demo não rodar ao vivo, a banca assiste a este vídeo gravado em plano-sequência contínuo, sem cortes de edição, cobrindo o sistema funcionando de ponta a ponta.
+* **Link Público de Abertura Imediata:** [Google Drive · Vídeo Oficial Sentinela Clandestino](https://drive.google.com/file/d/1EptycSyAEvHWqGdcCB2dCTaUWtRlLlYP/view?usp=sharing)
+* **Formato:** Gravação em plano-sequência contínuo, sem cortes de edição, cobrindo o cliente web e o benchmark de 12.000 instâncias em execução real.
+* **Objetivo de Contingência:** Se por qualquer motivo técnico (queda de energia na sala, travamento de hardware) a demo não rodar ao vivo, a banca assiste a este vídeo comprovando o sistema funcionando de ponta a ponta.
 
 ### Roteiro Detalhado do Vídeo de Reserva:
-* `00:00 - 00:18` · **Git Log e Reprodutibilidade:** Exibição do terminal com o histórico do Git contendo os commits de blindagem WebMCP, tags e hash SHA das alterações.
-* `00:18 - 00:46` · **Execução Local a Partir do Código-Fonte:** Execução do comando `py -3 tec/exemplo_oficial.py`, exibição do carregamento dos tensores do modelo `Qwen2.5-0.5B-Instruct` na CPU e auditoria das amostras em tempo real.
-* `00:46 - 01:05` · **Validação do Guardrail com "tx 90% do CDI":** Destaque visual para o descarte preventivo sub-milissegundo da entrada bancária fora de domínio, demonstrando zero alucinação.
-* `01:05 - 01:22` · **Demonstração do Cliente WebMCP no Navegador:** Navegação na interface interativa, auditoria das cláusulas e exibição dos objetos JSON estruturados pelo Pydantic v2.
+* **Cena 1 · Extração Passiva no Navegador (WebMCP):** Demonstração do cliente web-native rodando 100% no navegador sem instalação, simulando o DOM de cassino clandestino (`Rollover 60x`) e exibindo o alerta de `ALTO_RISCO` estruturado em JSON (Pydantic v2).
+* **Cena 2 · Blindagem Anti-Alucinação (Fast-Path Guardrail):** Validação do descarte preventivo em ~0,14 ms de entradas bancárias legítimas (`tx 90% do CDI`) como `FORA_DE_ESCOPO` e aprovação de regra regulamentada pela Portaria SPA/MF 1.475/2024 como `BAIXO_RISCO`.
+* **Cena 3 · Benchmark Sentinela-BR-12K ao Vivo no VS Code:** Execução real de `py tec/avaliar_benchmark.py` sobre 12.000 sentenças únicas em divisão 80/20 (9.600 treino / 2.400 teste + 5-Fold CV + Teste Cego anti-vazamento nas 120 sementes reais).
+* **Cena 4 · Fechamento e Reprodutibilidade:** Confirmação de que o código-fonte, o dataset de 12.000 instâncias, os gráficos e o artigo Springer LNCS estão abertos e auditáveis no GitHub.
 
 ---
 
