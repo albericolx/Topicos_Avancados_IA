@@ -363,7 +363,24 @@
         </div>
       </div>
 
-      <!-- SLIDE 3: BLOCO 2 - MÉTODO -->
+      <!-- SLIDE 3: ARQUITETURA RESUMIDA (DIAGRAMA DE BLOCOS) -->
+      <div class="slide">
+        <div class="slide-header" style="margin-bottom:10px;">
+          <span class="slide-tag">Arquitetura Híbrida na Borda · Visão Geral</span>
+          <h1 class="slide-title" style="font-size:1.55rem;">Diagrama Resumido da Arquitetura do Sentinela</h1>
+          <p class="slide-subtitle">Fluxo 100% on-device no navegador (WebMCP): triagem ultrarrápida no Estágio 1 e auditoria profunda sob demanda no Estágio 2</p>
+        </div>
+        <div style="background:#ffffff; border-radius:14px; padding:10px 14px; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,0.35); flex:1; min-height:0;">
+          <img src="va2/figures/fig_arquitetura_sentinela.png" alt="Diagrama de Blocos da Arquitetura do Sentinela Clandestino" style="max-width:100%; max-height:58vh; width:auto; height:auto; object-fit:contain; border-radius:8px;">
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:10px; flex-wrap:wrap;">
+          <span class="stat-badge">1. WebMCP (Zero-Install · Zero-Typing)</span>
+          <span class="stat-badge stat-accent">2. Fast-Path Guardrail (0,14 ms · 0% FP CDI)</span>
+          <span class="stat-badge stat-success">3. SLM INT4 Sob Demanda (18,75 ms · LGPD)</span>
+        </div>
+      </div>
+
+      <!-- SLIDE 4: BLOCO 2 - MÉTODO -->
       <div class="slide">
         <div class="slide-header">
           <span class="slide-tag">Pitch Bloco 2 · 60 Segundos · Meta: Nível 3</span>
@@ -536,7 +553,7 @@
 
   <footer>
     <div style="color:var(--text-muted); font-size:0.8rem;">
-      Slide <span id="current-slide">1</span> de <span id="total-slides">6</span>
+      Slide <span id="current-slide">1</span> de <span id="total-slides">7</span>
     </div>
     <div class="controls">
       <a class="btn btn-accent" href="index.html" target="_blank">⚡ Abrir Demo ao Vivo</a>
@@ -555,6 +572,7 @@
     const notes = [
       "Professores da banca, sejam bem-vindos à estação do Sentinela Clandestino. Nossa apresentação está organizada estritamente no tempo regulamentar de 10 minutos: 4 minutos de sustentação oral sem leitura dividida nos 4 blocos oficiais do pitch, 3 minutos para que os senhores operem sozinhos a demonstração interativa e testem entradas de sua própria escolha, e 3 minutos finais de arguição técnica. Nosso repositório versionado no Git e o artigo Springer LNCS de 12 páginas compilado sem erros comprovam que todas as métricas foram pré-registradas antes da coleta de dados. Vamos ao primeiro bloco.",
       "Professores da banca, quem sofre com a crise das bets no Brasil são os cidadãos e apostadores que perdem entre R$ 6 e R$ 10 bilhões por mês em plataformas clandestinas, dentro de R$ 20,8 bilhões movimentados via Pix segundo o Banco Central. O que já existe falha categoricamente: listas da Anatel têm 100% de falso negativo em espelhos mutantes de DGA ativados no mesmo dia; antivírus tradicionais falham contra fábricas MAMF de malware polimórfico que mudam o hash do APK a cada download; e modelos de nuvem como Muzakir et al. violam privacidade e não têm guardrail. Qual ideia óbvia deixamos de lado e por quê? Deixamos de lado o bloqueio moralista estilo Gamban. O apostador quer jogar e desinstala censura. Adotamos o Paradigma Waze: canalizamos a aversão do apostador a tomar o golpe do saque travado com rollover abusivo. O que acrescentamos é a primeira arquitetura de proteção em tempo real on-device com WebMCP, LAYA, Domain Guardrail e SLM local.",
+      "Este diagrama resume toda a nossa arquitetura operando 100% dentro do navegador do celular, sem telemetria externa. Primeiro, o agente WebMCP lê passivamente o DOM da página (zero instalação e zero digitação). No Estágio 1 (Fast-Path), o Domain Guardrail descarta em 0,14 ms qualquer texto bancário ou cotidiano como FORA DE ESCOPO, zerando falsos alarmes no CDI; na sequência, a triagem LAYA com Filtro de Bloom pDNS (< 2 MB) libera imediatamente operadoras legais da Portaria SPA/MF 1.475. Apenas nos cerca de 10% de casos suspeitos acordamos o Estágio 2 (Deep-Path): o SLM local INT4 audita cláusulas de rollover e taxas Pix em 18,75 ms sob schema estrito Pydantic v2 e exibe o Painel Transparente de Evidências (Paradigma Waze) antes da transferência.",
       "Como foi feito? Desenvolvemos uma arquitetura híbrida de dois estágios na borda móvel. O agente WebMCP inspeciona passivamente o DOM da página no navegador sem exigir instalação de APK e sem digitação manual. Em menos de 0,2 ms, o Fast-Path Domain Guardrail descarta termos bancários legítimos como FORA DE ESCOPO. Se for aposta, o classificador leve na borda e o Deep-Path SLM INT4 auditam cláusulas de saque sob esquema Pydantic v2. De onde vêm os dados? Do corpus Sentinela-BR-12K com 12.000 sentenças únicas (4.000 por classe), expandido a partir das 120 sementes reais da CPI das Bets, Portaria SPA/MF 1.475 e portais bancários (CDI/FGTS), sob split estratificado 80/20 (9.600 treino / 2.400 teste) e Validação Cruzada 5-Fold. Como cuidou da ética? Seguindo o padrão IEEE de Muzakir et al., o protocolo é 100% computacional e auditável, sem expor pessoas a golpes e com zero coleta de dados pessoais (LGPD).",
       "O que o resultado sustenta frente à linha de base? No split 80/20 (2.400 amostras de teste), o Sentinela-BR atingiu 99,96% de acurácia e Macro F1 de 0,9996 em apenas 1,63 ms na CPU, derrotando Regras Estáticas (74,29%) e o Classificador Binário sem Guardrail análogo a Muzakir et al. (66,62% e 100% de falsos alarmes nos 800 casos bancários/CDI). Além disso, no Teste de Generalização Cega anti-vazamento sobre as 120 sementes reais jamais vistas no treino, mantivemos 85,00% de acurácia, 0,0% de falso positivo no CDI e 0,0% de falso negativo crítico em golpes. E o que o resultado NÃO permite concluir? Não permite assumir que os 99,96% se repetem em texto orgânico inédito — por isso expomos o gap até os 85,00% do teste cego; não lê apps fechados com TLS pinning como Instagram; e não substitui estudos futuros de adesão comportamental em campo.",
       "Para assegurar total clareza à banca, estruturamos os slides de forma autoexplicativa e compilamos o artigo de 12 páginas no padrão Springer LNCS sem erros. Justifico aqui as principais decisões de engenharia: primeiro, adotamos WebMCP em vez de APK instalado porque instalar APK pirata é a rota primária do malware; no navegador a barreira é zero e a inspeção é passiva. Segundo, criamos o Guardrail de Domínio porque descobrimos no SEM2 que modelos binários alucinavam em termos bancários legítimos como 'tx 90% do CDI', e o guardrail resolveu isso em 0,13 ms. Terceiro, usamos filtros de Bloom locais para garantir zero telemetria externa e soberania total do cidadão.",
