@@ -144,8 +144,8 @@
     <!-- CAIXA PRINCIPAL INTERATIVA (FOCO DO USUÁRIO) -->
     <div class="custom-input-box">
         <label class="input-label" for="custom-text">🔎 Quer testar agora? Cole ou digite qualquer texto abaixo:</label>
-        <div class="input-hint">Pode ser uma regra de aposta, um anúncio do WhatsApp, uma mensagem de banco (CDI/Selic) ou qualquer frase comum.</div>
-        <textarea id="custom-text" placeholder="Ex: Rollover de 60x para liberar saque... ou: CDB pagando 100% do CDI..."></textarea>
+        <div class="input-hint">Pode ser uma regra de aposta (ex: rollover), um anúncio do WhatsApp, uma mensagem de banco (taxas como CDI ou Selic) ou qualquer frase comum.</div>
+        <textarea id="custom-text" placeholder="Ex: Rollover de 60x (apostar 60 vezes para liberar saque)... ou: CDB pagando 100% do CDI..."></textarea>
         <div class="input-actions">
             <button class="btn-custom" onclick="auditarCustom()">🔍 Verificar se é Seguro</button>
             <button class="btn-clear" onclick="limparTexto()">Limpar</button>
@@ -201,33 +201,36 @@
     <!-- DETALHES TÉCNICOS RECOLHIDOS PARA A BANCA (DIVULGAÇÃO PROGRESSIVA - IHC) -->
     <details class="tech-box-collapse">
         <summary>
-            <span>🔧 Detalhes Técnicos da Arquitetura (para avaliadores e banca)</span>
+            <span>🔧 Como Funciona por Baixo dos Panos (Termos Técnicos Explicados)</span>
             <span style="font-size:11px; color:#94a3b8;">Expandir ▾</span>
         </summary>
+        <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">
+            Resumo em linguagem simples das tecnologias usadas neste projeto:
+        </p>
         <div class="tech-grid">
             <div class="tech-item">
-                <div class="tech-label">Padrão do Agente</div>
-                <div class="tech-val">WebMCP (W3C / Google)</div>
+                <div class="tech-label">WebMCP (Padrão de Navegador)</div>
+                <div class="tech-val">Roda a proteção direto no navegador, sem instalar app.</div>
             </div>
             <div class="tech-item">
-                <div class="tech-label">Modo de Operação</div>
-                <div class="tech-val">DOM Passivo (Zero Digitação)</div>
+                <div class="tech-label">DOM Passivo (Leitura Automática)</div>
+                <div class="tech-val">Lê o texto da página sozinho, sem você precisar digitar.</div>
             </div>
             <div class="tech-item">
-                <div class="tech-label">Filtro de Domínio</div>
-                <div class="tech-val">Fast-Path + Fuzzy (&lt; 0.2ms)</div>
+                <div class="tech-label">Fast-Path (Filtro Ultrarrápido)</div>
+                <div class="tech-val">Separa apostas de bancos/notícias em menos de 1 ms.</div>
             </div>
             <div class="tech-item">
-                <div class="tech-label">Auditoria Profunda</div>
-                <div class="tech-val">SLM INT4 Sob Demanda</div>
+                <div class="tech-label">SLM INT4 (IA Compacta Local)</div>
+                <div class="tech-val">IA reduzida para rodar direto na memória do celular.</div>
             </div>
             <div class="tech-item">
-                <div class="tech-label">Validação Formal</div>
-                <div class="tech-val">Pydantic v2 JSON Schema</div>
+                <div class="tech-label">Pydantic v2 (Validador de Saída)</div>
+                <div class="tech-val">Garante resposta padronizada e sem erros de formato.</div>
             </div>
             <div class="tech-item">
-                <div class="tech-label">Privacidade (LGPD)</div>
-                <div class="tech-val">100% On-Device (0 Nuvem)</div>
+                <div class="tech-label">On-Device (Privacidade LGPD)</div>
+                <div class="tech-val">100% no seu aparelho; nada é enviado para a nuvem.</div>
             </div>
         </div>
     </details>
@@ -235,13 +238,13 @@
     <!-- INSPETOR JSON DA ÚLTIMA ANÁLISE (DIVULGAÇÃO PROGRESSIVA PARA USUÁRIOS TÉCNICOS) -->
     <details class="tech-box-collapse" id="json-inspector-box" style="margin-top:10px; border-color: rgba(99, 102, 241, 0.45);">
         <summary>
-            <span style="color:#a5b4fc;">🧾 Ver JSON Analisado pela IA (Saída Estruturada Pydantic v2)</span>
+            <span style="color:#a5b4fc;">🧾 Ver Registro Técnico da IA (Formato JSON Estruturado)</span>
             <span style="font-size:11px; color:#94a3b8;">Expandir ▾</span>
         </summary>
         <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">
-            Objeto JSON exato gerado pelo motor de IA na última verificação realizada acima:
+            <strong>O que é JSON?</strong> É o formato de texto organizado que a Inteligência Artificial gera por baixo dos panos para registrar o motivo, o nível de risco e o tempo de resposta (em milissegundos) da última análise feita acima:
         </p>
-        <div id="json-inspector-content" class="json-block" style="margin-top:8px;">// Realize qualquer teste acima para visualizar aqui o JSON estruturado emitido pela IA.</div>
+        <div id="json-inspector-content" class="json-block" style="margin-top:8px;">// Realize qualquer teste acima para visualizar aqui o registro técnico (JSON) emitido pela IA.</div>
     </details>
 
     <!-- COMPARTILHAMENTO -->
@@ -473,9 +476,10 @@
                     ${wazeButtons}
                     <div class="card-clause">Texto analisado: "${item.texto}"</div>
                     <details class="tech-details">
-                        <summary>🔧 Ver detalhes técnicos (JSON / IA · ${item.latencia} ms)</summary>
+                        <summary>🔧 Ver registro técnico da IA (formato JSON · tempo de resposta: ${item.latencia} ms)</summary>
+                        <p style="font-size:10.5px; color:var(--text-muted); margin-top:6px;">Registro estruturado (JSON) gerado localmente pela IA explicando qual etapa analisou o texto e o tempo gasto em milissegundos:</p>
                         <div class="tech-meta">
-                            <span class="engine-tag">${item.motor}</span>
+                            <span class="engine-tag">Motor usado: ${item.motor}</span>
                             <span class="latency-tag">⏱️ ${item.latencia} ms · ${item.origem}</span>
                         </div>
                         <div class="json-block">${jsonStr}</div>
