@@ -1,19 +1,19 @@
 # demo · José Albérico Rocha da Silva
 > Registro oficial do artefato de avaliação **Seminário & Demonstração Final (`demo` e `pitch`)**  
 > **Disciplina:** Tópicos Avançados em Inteligência Artificial (UFRPE 2026.2)  
-> **Data da Apresentação:** Quarta-feira, 02/12, em sala de aula  
+> **Data da Apresentação:** Quarta-feira, 09/12/2026 (noite), em sala de aula  
 > **Pontuação Alvo:** 34 pontos (17 caixas · 2 pontos por caixa) — Nível 5 em `demo` e Nível 3 nos 4 blocos de `pitch`
 
 ---
 
 ## 0 · Links Canônicos de Entrega
 
-* **Link do Deck de Slides:** [https://albericolx.github.io/Topicos_Avancados_IA/slides_demo.html](https://albericolx.github.io/Topicos_Avancados_IA/slides_demo.html) (Deck interativo 16:9, autoexplicativo, com notas de orador `[S]` e tela cheia `[F]`)
-* **Link da Demo Interativa ao Vivo (WebMCP Client):** [https://albericolx.github.io/Topicos_Avancados_IA/](https://albericolx.github.io/Topicos_Avancados_IA/) (100% funcional no smartphone e notebook)
-* **Link do Vídeo de Reserva (Backup de 1 a 2 min):** [Google Drive · Vídeo de Reserva da Demonstração](https://drive.google.com/file/d/1EptycSyAEvHWqGdcCB2dCTaUWtRlLlYP/view?usp=sharing) (Acesso público sem login · Demonstração da aplicação WebMCP + Benchmark 12K 80/20)
+* **Link do Deck de Slides:** [https://albericolx.github.io/Topicos_Avancados_IA/slides_demo.html](https://albericolx.github.io/Topicos_Avancados_IA/slides_demo.html) (Deck interativo 16:9, 7 slides incluindo diagrama da arquitetura, notas `[S]` e tela cheia `[F]`)
+* **Link da Demo Interativa ao Vivo (WebMCP Client · IHC):** [https://albericolx.github.io/Topicos_Avancados_IA/](https://albericolx.github.io/Topicos_Avancados_IA/) (100% funcional no smartphone e notebook)
+* **Link do Vídeo Oficial de Demonstração (09/12):** [Google Drive · Vídeo Oficial da Aplicação](https://drive.google.com/file/d/1iruyym4MBHiTpwg4H3FsSb4zAvuUA7xZ/view?usp=sharing) (Acesso público sem login)
 * **Repositório Oficial:** [github.com/albericolx/Topicos_Avancados_IA](https://github.com/albericolx/Topicos_Avancados_IA)
 * **Versão Versionada no Git:** Tag `demo` (branch `main` e `gh-pages`)
-* **Artigo Científico Base (Springer LNCS):** [`va2/main.pdf`](main.pdf) (22 páginas compiladas, 0 erros, 3 figuras e 5 tabelas)
+* **Artigo Científico Base (Springer LNCS):** [`va2/main.pdf`](main.pdf) (21 páginas compiladas, 0 erros, 3 figuras e 5 tabelas)
 
 ---
 
@@ -95,7 +95,7 @@
 
 ## 3 · O Vídeo de Reserva (Backup de 1 a 2 Minutos)
 
-* **Link Público de Abertura Imediata:** [Google Drive · Vídeo Oficial Sentinela Clandestino](https://drive.google.com/file/d/1EptycSyAEvHWqGdcCB2dCTaUWtRlLlYP/view?usp=sharing)
+* **Link Público de Abertura Imediata:** [Google Drive · Vídeo Oficial Sentinela Clandestino](https://drive.google.com/file/d/1iruyym4MBHiTpwg4H3FsSb4zAvuUA7xZ/view?usp=sharing)
 * **Formato:** Gravação em plano-sequência contínuo, sem cortes de edição, cobrindo o cliente web e o benchmark de 12.000 instâncias em execução real.
 * **Objetivo de Contingência:** Se por qualquer motivo técnico (queda de energia na sala, travamento de hardware) a demo não rodar ao vivo, a banca assiste a este vídeo comprovando o sistema funcionando de ponta a ponta.
 
