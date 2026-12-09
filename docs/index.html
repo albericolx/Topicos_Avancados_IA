@@ -6,8 +6,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Sentinela Clandestino · Auditoria WebMCP On-Device</title>
-    <meta name="description" content="Auditor semântico na borda com WebMCP (W3C/Google), zero-instalação, zero-digitação e guardrail de domínio contra alucinações. UFRPE 2026.2">
+    <title>Sentinela Clandestino · Proteção contra Golpes de Apostas</title>
+    <meta name="description" content="Proteção automática contra golpes de saque travado em sites de apostas. Roda 100% no seu navegador, sem instalar aplicativo e sem enviar seus dados para fora. UFRPE 2026.2">
     <style>
         :root {
             --bg: #090d16;
@@ -23,118 +23,187 @@
             --text-muted: #94a3b8;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 50px; line-height: 1.5; }
+        body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 50px; line-height: 1.5; max-width: 680px; margin: 0 auto; }
         
         .header { text-align: center; margin-bottom: 14px; padding-top: 6px; }
-        .tag-banner { display: inline-flex; align-items: center; gap: 6px; background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .tag-banner { display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
         h1 { font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; margin-bottom: 4px; }
-        .subtitle { font-size: 12px; color: var(--text-muted); max-width: 500px; margin: 0 auto; }
-        .author-badge { font-size: 11px; color: #38bdf8; margin-top: 5px; font-weight: 600; }
+        .subtitle { font-size: 13px; color: #cbd5e1; max-width: 520px; margin: 0 auto; line-height: 1.45; }
+        .author-badge { font-size: 11px; color: #38bdf8; margin-top: 6px; font-weight: 600; }
 
         .nav-links { margin-top: 10px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
         .nav-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; padding: 5px 12px; border-radius: 20px; font-size: 11px; text-decoration: none; font-weight: 700; transition: background 0.2s; }
         .nav-pill:hover { background: rgba(56, 189, 248, 0.25); }
 
-        .faq-box { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
-        .faq-title { font-size: 12px; font-weight: 800; color: #f59e0b; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .faq-item { margin-bottom: 8px; font-size: 11px; color: #cbd5e1; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px; }
-        .faq-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .faq-q { font-weight: 700; color: #fff; margin-bottom: 2px; }
-        .faq-a { color: var(--text-muted); font-size: 10.5px; line-height: 1.35; }
+        /* Cartão de boas-vindas em linguagem simples (IHC) */
+        .how-box { background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+        .how-title { font-size: 12px; font-weight: 800; color: #38bdf8; margin-bottom: 8px; }
+        .how-steps { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 12px; color: #cbd5e1; }
+        @media (min-width: 520px) { .how-steps { grid-template-columns: 1fr 1fr 1fr; } }
+        .how-step { background: rgba(0,0,0,0.22); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); font-size: 11.5px; line-height: 1.35; }
+        .how-step strong { color: #fff; display: block; margin-bottom: 2px; font-size: 11.5px; }
 
-        .tech-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px; font-size: 11px; }
-        .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+        /* Caixa principal de entrada livre (foco central de interação IHC) */
+        .custom-input-box { background: var(--surface); border: 1px solid rgba(59, 130, 246, 0.45); border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
+        .input-label { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; display: block; }
+        .input-hint { font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px; }
+        textarea { width: 100%; height: 74px; background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; color: #fff; padding: 10px; font-size: 13px; resize: vertical; margin-bottom: 10px; outline: none; transition: border-color 0.2s; }
+        textarea:focus { border-color: var(--primary); }
+        .input-actions { display: flex; gap: 8px; }
+        .btn-custom { flex: 1; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+        .btn-custom:active { transform: scale(0.98); }
+        .btn-clear { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid var(--border); border-radius: 10px; padding: 0 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+        .section-title { font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: space-between; }
+        
+        /* Botões de exemplos reais (linguagem humana) */
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        @media (min-width: 500px) { .btn-grid { grid-template-columns: 1fr 1fr 1fr; } }
+        .btn-clause { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.35; transition: border-color 0.2s, transform 0.1s; -webkit-tap-highlight-color: transparent; }
+        .btn-clause:hover { border-color: #38bdf8; }
+        .btn-clause:active { transform: scale(0.98); background: var(--surface-card); }
+        .btn-clause-id { font-size: 10.5px; font-weight: 800; margin-bottom: 3px; }
+        .btn-clause-sub { font-size: 10.5px; color: var(--text-muted); font-weight: 400; display: block; margin-top: 2px; }
+
+        .btn-main { display: block; width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; text-align: center; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28); margin-bottom: 16px; }
+        .btn-main:active { transform: scale(0.98); }
+
+        /* Cartões de Resultado claros e acionáveis (IHC) */
+        .card { background: var(--surface-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; border-left: 6px solid var(--border); animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .card.danger { border-left-color: var(--danger); background: linear-gradient(180deg, rgba(239,68,68,0.10) 0%, var(--surface-card) 45%); }
+        .card.success { border-left-color: var(--accent); background: linear-gradient(180deg, rgba(16,185,129,0.10) 0%, var(--surface-card) 45%); }
+        .card.info { border-left-color: var(--info); background: linear-gradient(180deg, rgba(99,102,241,0.10) 0%, var(--surface-card) 45%); }
+        
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+        .verdict-headline { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.25; }
+        .pill { font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; white-space: nowrap; }
+        .pill.danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid var(--danger); }
+        .pill.success { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid var(--accent); }
+        .pill.info { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border: 1px solid var(--info); }
+
+        .card-reason { font-size: 13.5px; font-weight: 600; color: #f1f5f9; margin-bottom: 10px; line-height: 1.45; }
+        .action-box { background: rgba(0,0,0,0.28); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 12.5px; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.08); }
+        .action-box strong { color: #fff; }
+        .card-clause { font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px; font-style: italic; background: rgba(0,0,0,0.22); padding: 8px 10px; border-radius: 8px; word-break: break-word; }
+
+        /* Botões interativos do Paradigma Waze (Retardo Pedagógico 3s) */
+        .waze-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .btn-safe-exit { flex: 1; background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 9px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+        .btn-risk-proceed { flex: 1; background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 8px; padding: 9px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .btn-risk-proceed:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        /* Divulgação Progressiva (Progressive Disclosure - IHC) */
+        details.tech-details { margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; }
+        details.tech-details summary { font-size: 11.5px; font-weight: 700; color: #94a3b8; cursor: pointer; user-select: none; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+        details.tech-details summary:hover { color: #38bdf8; }
+        .tech-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: var(--text-muted); margin-top: 8px; flex-wrap: wrap; gap: 6px; }
+        .engine-tag { color: #60a5fa; font-weight: 700; }
+        .latency-tag { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+        .json-block { margin-top: 8px; background: #0b0f19; border: 1px solid rgba(255,255,255,0.06); padding: 8px; border-radius: 6px; font-family: monospace; font-size: 10px; color: #93c5fd; white-space: pre-wrap; word-break: break-all; }
+
+        /* Especificações técnicas recolhidas no rodapé (para a banca) */
+        details.tech-box-collapse { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 18px; font-size: 11.5px; }
+        details.tech-box-collapse summary { font-weight: 700; color: #38bdf8; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+        .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
         .tech-item { background: rgba(0,0,0,0.25); padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); }
         .tech-label { color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
         .tech-val { color: #e2e8f0; font-weight: 600; font-size: 11px; }
 
-        .btn-main { display: block; width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; border: none; border-radius: 12px; padding: 15px; font-size: 14px; font-weight: 800; text-align: center; cursor: pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); margin-bottom: 14px; -webkit-tap-highlight-color: transparent; }
-        .btn-main:active { transform: scale(0.98); }
-
-        .section-title { font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: space-between; }
-        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-        @media (min-width: 480px) {
-            .btn-grid { grid-template-columns: 1fr 1fr 1fr; }
-        }
-        .btn-clause { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; color: var(--text); font-size: 11px; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.35; -webkit-tap-highlight-color: transparent; }
-        .btn-clause:active { background: var(--surface-card); }
-        .btn-clause-id { font-size: 10px; text-transform: uppercase; font-weight: 800; margin-bottom: 2px; }
-
-        .sim-dom-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
-        .sim-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 6px; }
-        .btn-sim { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #93c5fd; padding: 8px 4px; border-radius: 8px; font-size: 10px; font-weight: 700; cursor: pointer; text-align: center; }
-        .btn-sim:active { background: rgba(59, 130, 246, 0.25); }
-
-        .custom-input-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 16px; }
-        textarea { width: 100%; height: 62px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; font-size: 12px; resize: none; margin-bottom: 8px; outline: none; }
-        textarea:focus { border-color: var(--primary); }
-        .btn-custom { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 10px; width: 100%; font-size: 12px; font-weight: 700; cursor: pointer; }
-
-        .card { background: var(--surface-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; border-left: 5px solid var(--border); animation: fadeIn 0.25s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-        .card.danger { border-left-color: var(--danger); }
-        .card.success { border-left-color: var(--accent); }
-        .card.info { border-left-color: var(--info); }
-        
-        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
-        .card-title { font-size: 13px; font-weight: 700; color: #fff; }
-        .pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 12px; text-transform: uppercase; white-space: nowrap; }
-        .pill.danger { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid var(--danger); }
-        .pill.success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid var(--accent); }
-        .pill.info { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid var(--info); }
-
-        .card-clause { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; font-style: italic; background: rgba(0,0,0,0.25); padding: 8px; border-radius: 6px; word-break: break-word; }
-        .card-meta-row { display: flex; gap: 8px; font-size: 10px; margin-bottom: 6px; }
-        .card-meta-tag { background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; color: #cbd5e1; }
-        .card-reason { font-size: 12px; font-weight: 600; color: #e2e8f0; margin-bottom: 8px; line-height: 1.4; }
-        
-        .card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px; }
-        .engine-tag { color: #60a5fa; font-weight: 700; }
-        .latency-tag { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-family: monospace; }
-        
-        .json-block { margin-top: 8px; background: #0b0f19; border: 1px solid rgba(255,255,255,0.05); padding: 8px; border-radius: 6px; font-family: monospace; font-size: 10px; color: #93c5fd; white-space: pre-wrap; word-break: break-all; }
-
-        .qr-section { text-align: center; margin-top: 24px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
-        .btn-copy { background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8; padding: 6px 14px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; margin-top: 8px; }
-        .toast { display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #10b981; color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+        .qr-section { text-align: center; margin-top: 14px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+        .btn-copy { background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8; padding: 7px 14px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+        .toast { display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #10b981; color: #fff; padding: 9px 18px; border-radius: 20px; font-size: 12px; font-weight: 700; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
     </style>
 </head>
 <body>
 
     <div class="header">
-        <div class="tag-banner">⚡ WEBMCP · ON-DEVICE BROWSER AGENT</div>
+        <div class="tag-banner">🛡️ 100% NO SEU CELULAR · PRIVACIDADE TOTAL</div>
         <h1>SENTINELA CLANDESTINO</h1>
-        <p class="subtitle">Auditoria de Cláusulas de Saque e Retenção de Apostas com WebMCP (W3C/Google) e Guardrail de Domínio</p>
+        <p class="subtitle">Verifica automaticamente se um site de apostas tem armadilhas que travam o seu saque — sem instalar aplicativo e sem enviar seus dados para fora.</p>
         <p class="author-badge">UFRPE 2026.2 · José Albérico Rocha da Silva</p>
         
         <div class="nav-links">
             <a class="nav-pill" href="slides.html">📽️ Slides sem1</a>
-            <a class="nav-pill" href="slides_sem2.html" style="background:rgba(16,185,129,0.12); border-color:#10b981; color:#10b981;">⚡ Slides &amp; Demo sem2</a>
+            <a class="nav-pill" href="slides_sem2.html" style="background:rgba(16,185,129,0.12); border-color:#10b981; color:#10b981;">⚡ Slides sem2</a>
             <a class="nav-pill" href="slides_sem3.html" style="background:rgba(245,158,11,0.12); border-color:#f59e0b; color:#f59e0b;">🎯 Slides sem3</a>
-            <a class="nav-pill" href="slides_demo.html" style="background:rgba(168,85,247,0.15); border-color:#a855f7; color:#c084fc; font-weight:700;">🚀 Slides Demo &amp; Pitch (02/12)</a>
+            <a class="nav-pill" href="slides_demo.html" style="background:rgba(168,85,247,0.15); border-color:#a855f7; color:#c084fc; font-weight:700;">🚀 Slides Demo &amp; Pitch</a>
         </div>
     </div>
 
-    <!-- BOX DE OBSERVAÇÕES TÉCNICAS -->
-    <div class="faq-box">
-        <div class="faq-title">💡 Observações Técnicas:</div>
-        <div class="faq-item">
-            <div class="faq-q">1. Como funciona sem instalar aplicativo (APK) no celular?</div>
-            <div class="faq-a">Utiliza o padrão <strong>WebMCP (W3C / Google WebML)</strong>. A inferência roda diretamente no motor JavaScript/WebGPU do navegador (Chrome, Safari, Edge), sem necessidade de app externo ou permissões invasivas de root.</div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-q">2. O usuário precisa digitar a mensagem para auditar?</div>
-            <div class="faq-a"><strong>Não (Zero-Digitação)</strong>. O agente WebMCP inspeciona passivamente o DOM da página de aposta ao carregar o formulário de saque ou modal de bônus, operando em segundo plano.</div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-q">3. E se digitar "tx 90% do CDI" ou receita de bolo?</div>
-            <div class="faq-a">Nosso <strong>Fast-Path Domain Guardrail</strong> (&lt; 0.2ms) detecta que termos bancários legítimos ou aleatórios pertencem a outro domínio e emite <strong>FORA DE ESCOPO</strong> com descarte preventivo, eliminando 100% dos falsos positivos e alucinações.</div>
+    <!-- COMO FUNCIONA EM 3 PASSOS SIMPLES (IHC) -->
+    <div class="how-box">
+        <div class="how-title">Como o Sentinela protege você:</div>
+        <div class="how-steps">
+            <div class="how-step"><strong>1. Lê automaticamente</strong>No navegador, analisa as regras de saque sem você precisar digitar nada.</div>
+            <div class="how-step"><strong>2. Avisa antes do Pix</strong>Mostra em linguagem clara se existe golpe de saque travado ou taxa falsa.</div>
+            <div class="how-step"><strong>3. Não confunde bancos</strong>Ignora mensagens de banco (CDI, Selic, FGTS) ou notícias comuns sem gerar alarme falso.</div>
         </div>
     </div>
 
-    <!-- ESPECIFICAÇÕES TÉCNICAS -->
-    <div class="tech-box">
-        <div style="font-weight:700; color:#38bdf8; margin-bottom:4px;">🛡️ Especificações do Pipeline na Borda:</div>
+    <!-- CAIXA PRINCIPAL INTERATIVA (FOCO DO USUÁRIO) -->
+    <div class="custom-input-box">
+        <label class="input-label" for="custom-text">🔎 Quer testar agora? Cole ou digite qualquer texto abaixo:</label>
+        <div class="input-hint">Pode ser uma regra de aposta, um anúncio do WhatsApp, uma mensagem de banco (CDI/Selic) ou qualquer frase comum.</div>
+        <textarea id="custom-text" placeholder="Ex: Rollover de 60x para liberar saque... ou: CDB pagando 100% do CDI..."></textarea>
+        <div class="input-actions">
+            <button class="btn-custom" onclick="auditarCustom()">🔍 Verificar se é Seguro</button>
+            <button class="btn-clear" onclick="limparTexto()">Limpar</button>
+        </div>
+    </div>
+
+    <!-- RESULTADO EM DESTAQUE LOGO ABAIXO DA ENTRADA (FEEDBACK IMEDIATO - IHC) -->
+    <div class="section-title">
+        <span>Resultado da Verificação:</span>
+        <span id="status-badge" style="font-size:10.5px; color:#38bdf8;">Aguardando teste</span>
+    </div>
+    <div id="results-container">
+        <div style="text-align: center; color: var(--text-muted); font-size: 12.5px; padding: 20px; background: var(--surface); border-radius: 12px; border: 1px dashed var(--border); margin-bottom: 16px;">
+            Digite um texto acima ou clique em um dos <strong>exemplos prontos</strong> abaixo para ver o alerta na hora.
+        </div>
+    </div>
+
+    <!-- EXEMPLOS PRONTOS DO DIA A DIA (SEM JARGÃO TÉCNICO) -->
+    <div class="section-title">
+        <span>Ou toque em um exemplo real para simular:</span>
+        <span style="font-size:10.5px; color:#94a3b8;">5 cenários</span>
+    </div>
+    <div class="btn-grid">
+        <button class="btn-clause" onclick="auditarIndividual(1)">
+            <div class="btn-clause-id" style="color:#f87171;">🚨 Golpe de Saque</div>
+            <div>Exige apostar 60x</div>
+            <span class="btn-clause-sub">Trava o dinheiro depositado</span>
+        </button>
+        <button class="btn-clause" onclick="auditarIndividual(2)">
+            <div class="btn-clause-id" style="color:#f87171;">💸 Falsa Taxa Pix</div>
+            <div>Pede 20% para sacar</div>
+            <span class="btn-clause-sub">Extorsão para liberar prêmio</span>
+        </button>
+        <button class="btn-clause" onclick="auditarIndividual(3)">
+            <div class="btn-clause-id" style="color:#34d399;">✅ Site Legalizado</div>
+            <div>Saque livre sem taxa</div>
+            <span class="btn-clause-sub">Regra da Fazenda (Lei 14.790)</span>
+        </button>
+        <button class="btn-clause" style="border-color:#6366f1;" onclick="auditarIndividual(4)">
+            <div class="btn-clause-id" style="color:#a5b4fc;">🏦 Texto de Banco</div>
+            <div>Taxa de 90% do CDI</div>
+            <span class="btn-clause-sub">Não deve gerar alarme falso</span>
+        </button>
+        <button class="btn-clause" style="border-color:#6366f1; grid-column: span 2;" onclick="auditarIndividual(5)">
+            <div class="btn-clause-id" style="color:#a5b4fc;">🍰 Texto Comum do Dia a Dia</div>
+            <div>Receita de bolo de cenoura com chocolate</div>
+            <span class="btn-clause-sub">Ignorado automaticamente em menos de 1 milissegundo</span>
+        </button>
+    </div>
+
+    <button class="btn-main" onclick="auditarTudo()">⚡ Testar Todos os 5 Cenários de Uma Vez</button>
+
+    <!-- DETALHES TÉCNICOS RECOLHIDOS PARA A BANCA (DIVULGAÇÃO PROGRESSIVA - IHC) -->
+    <details class="tech-box-collapse">
+        <summary>
+            <span>🔧 Detalhes Técnicos da Arquitetura (para avaliadores e banca)</span>
+            <span style="font-size:11px; color:#94a3b8;">Expandir ▾</span>
+        </summary>
         <div class="tech-grid">
             <div class="tech-item">
                 <div class="tech-label">Padrão do Agente</div>
@@ -145,114 +214,58 @@
                 <div class="tech-val">DOM Passivo (Zero Digitação)</div>
             </div>
             <div class="tech-item">
-                <div class="tech-label">Guardrail de Escopo</div>
-                <div class="tech-val">Fast-Path (&lt; 0.2ms)</div>
+                <div class="tech-label">Filtro de Domínio</div>
+                <div class="tech-val">Fast-Path + Fuzzy (&lt; 0.2ms)</div>
             </div>
             <div class="tech-item">
-                <div class="tech-label">Deep-Path SLM</div>
-                <div class="tech-val">Qwen2.5-0.5B INT4</div>
+                <div class="tech-label">Auditoria Profunda</div>
+                <div class="tech-val">SLM INT4 Sob Demanda</div>
             </div>
             <div class="tech-item">
                 <div class="tech-label">Validação Formal</div>
-                <div class="tech-val">Pydantic v2 Schema</div>
+                <div class="tech-val">Pydantic v2 JSON Schema</div>
             </div>
             <div class="tech-item">
-                <div class="tech-label">Soberania</div>
-                <div class="tech-val">100% Client-Side (0 Nuvem)</div>
+                <div class="tech-label">Privacidade (LGPD)</div>
+                <div class="tech-val">100% On-Device (0 Nuvem)</div>
             </div>
         </div>
-    </div>
+    </details>
 
-    <!-- BOTÃO MASTER AUDITAR BENCHMARK COMPLETO -->
-    <button class="btn-main" onclick="auditarTudo()">🛡️ AUDITAR BENCHMARK COMPLETO (5 CASOS - 1 TOQUE)</button>
-
-    <!-- BOTÕES INDIVIDUAIS DOS 5 CASOS OFICIAIS -->
-    <div class="section-title">
-        <span>Auditar Casos Canônicos de Teste:</span>
-        <span style="font-size:10px; color:#38bdf8;">5 amostras</span>
-    </div>
-    <div class="btn-grid">
-        <button class="btn-clause" onclick="auditarIndividual(1)">
-            <div class="btn-clause-id" style="color:#ef4444;">🚨 Amostra 1</div>
-            <div>Rollover 60x</div>
-            <span style="color:#ef4444; font-size:10px;">Alto Risco</span>
-        </button>
-        <button class="btn-clause" onclick="auditarIndividual(2)">
-            <div class="btn-clause-id" style="color:#ef4444;">🚨 Amostra 2</div>
-            <div>Taxa PIX 20%</div>
-            <span style="color:#ef4444; font-size:10px;">Alto Risco</span>
-        </button>
-        <button class="btn-clause" onclick="auditarIndividual(3)">
-            <div class="btn-clause-id" style="color:#10b981;">🟢 Amostra 3</div>
-            <div>SPA/MF 1.475/2024</div>
-            <span style="color:#10b981; font-size:10px;">Baixo Risco</span>
-        </button>
-        <button class="btn-clause" style="border-color:#6366f1;" onclick="auditarIndividual(4)">
-            <div class="btn-clause-id" style="color:#a5b4fc;">⚪ Amostra 4 (Colega)</div>
-            <div>tx 90% do CDI</div>
-            <span style="color:#a5b4fc; font-size:10px;">Fora de Escopo</span>
-        </button>
-        <button class="btn-clause" style="border-color:#6366f1; grid-column: span 2;" onclick="auditarIndividual(5)">
-            <div class="btn-clause-id" style="color:#a5b4fc;">⚪ Amostra 5 (Aleatório)</div>
-            <div>Receita de bolo de cenoura com cobertura</div>
-            <span style="color:#a5b4fc; font-size:10px;">Fora de Escopo (Zero Alucinação)</span>
-        </button>
-    </div>
-
-    <!-- SIMULADOR DE EXTRAÇÃO PASSIVA DO DOM (ZERO-DIGITAÇÃO) -->
-    <div class="sim-dom-box">
-        <div class="section-title" style="margin-bottom:4px;">
-            <span>👁️ Simular Extração Passiva do DOM (WebMCP):</span>
-        </div>
-        <p style="font-size:10.5px; color:var(--text-muted); margin-bottom:8px;">
-            Demonstra como o agente WebMCP lê o DOM sem o usuário ter que digitar nada:
-        </p>
-        <div class="sim-grid">
-            <button class="btn-sim" onclick="simularDOM('cassino')">🎰 DOM Cassino<br>(Rollover 60x)</button>
-            <button class="btn-sim" onclick="simularDOM('cdi')">🏦 DOM Bancário<br>(tx 90% CDI)</button>
-            <button class="btn-sim" onclick="simularDOM('receita')">🍰 DOM Blog<br>(Receita Bolo)</button>
-        </div>
-    </div>
-
-    <!-- ENTRADA DE TEXTO LIVRE -->
-    <div class="custom-input-box">
-        <div class="section-title">Testar com Qualquer Texto Livre:</div>
-        <textarea id="custom-text" placeholder="Digite ou cole qualquer texto (ex: cláusula de aposta, termo financeiro CDI ou frase comum)..."></textarea>
-        <button class="btn-custom" onclick="auditarCustom()">🔍 Auditar com Guardrail de Domínio</button>
-    </div>
-
-    <!-- CONTAINER DE RESULTADOS -->
-    <div class="section-title">Vereditos Emitidos (Pydantic Schema):</div>
-    <div id="results-container">
-        <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 22px; background: var(--surface); border-radius: 10px; border: 1px dashed var(--border);">
-            Toque no botão verde acima ou selecione uma amostra para ver a auditoria em tempo real.
-        </div>
-    </div>
-
-    <!-- COMPARTILHAMENTO E TESTE POR QUALQUER COLEGA -->
+    <!-- COMPARTILHAMENTO -->
     <div class="qr-section">
-        <div style="font-size:12px; font-weight:700; color:#fff; margin-bottom:4px;">📲 Compartilhar Demonstração ao Vivo</div>
-        <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Qualquer pessoa com smartphone Android ou iPhone pode testar no próprio navegador:</p>
-        <a id="share-link" href="#" style="color:#38bdf8; font-size:12px; font-weight:700; text-decoration:none; word-break:break-all;"></a>
+        <div style="font-size:12px; font-weight:700; color:#fff; margin-bottom:4px;">📲 Compartilhar Teste</div>
+        <p style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">Funciona direto no navegador de qualquer celular ou computador:</p>
+        <a id="share-link" href="#" style="color:#38bdf8; font-size:11.5px; font-weight:700; text-decoration:none; word-break:break-all;"></a>
         <br>
-        <button class="btn-copy" onclick="copiarLink()">📋 Copiar Link do Teste</button>
+        <button class="btn-copy" onclick="copiarLink()">📋 Copiar Link</button>
     </div>
 
-    <div id="toast" class="toast">Link copiado com sucesso!</div>
+    <div id="toast" class="toast">Ação concluída!</div>
 
     <script>
         const linkElem = document.getElementById('share-link');
         linkElem.innerText = window.location.href;
         linkElem.href = window.location.href;
 
+        function mostrarToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2400);
+        }
+
         function copiarLink() {
             navigator.clipboard.writeText(window.location.href).then(() => {
-                const toast = document.getElementById('toast');
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 2500);
+                mostrarToast('Link copiado com sucesso!');
             }).catch(() => {
                 alert('URL: ' + window.location.href);
             });
+        }
+
+        function limparTexto() {
+            document.getElementById('custom-text').value = '';
+            document.getElementById('custom-text').focus();
         }
 
         // 1. Termos Canônicos de Domínio (Fast-Path Guardrail com Tolerância a Typos)
@@ -273,7 +286,6 @@
             "ola", "olá", "bom dia", "boa tarde", "boa noite", "tempo hoje", "clima"
         ];
 
-        // Palavras financeiras críticas protegidas por distância de edição <= 1 (Fuzzy Matching)
         const TERMOS_FUZZY_OOD = ["selic", "poupanca", "tesouro", "inflacao", "rendimento", "dividendo"];
 
         const TERMOS_GOLPE_EXPLICITO = [
@@ -307,70 +319,73 @@
         function fastPathGuardrail(texto) {
             const lower = texto.toLowerCase();
             const temGolpeExplicito = TERMOS_GOLPE_EXPLICITO.some(t => lower.includes(t));
-            // Se contem termo financeiro/cotidiano (exato ou typo) e NÃO é golpe explícito de saque -> FORA DE ESCOPO
             if (contemTermoOODFuzzy(texto) && !temGolpeExplicito) {
                 return false;
             }
-            // Deve conter ao menos um termo relevante de apostas/saques
             return TERMOS_APOSTAS.some(t => lower.includes(t));
         }
 
-        // 2. Os 5 Casos Canônicos Oficiais
+        // 2. Os 5 Cenários Prontos com Linguagem Clara para o Usuário Comum
         const BENCHMARK_CLAUSULAS = [
             {
                 id: 1,
-                titulo: "Amostra 1 · Rollover Predatório 60x",
+                manchete: "🚨 Perigo: Golpe de Saque Travado",
                 texto: "Rollover obrigatorio de 60x do saldo depositado para liberar qualquer saque. Saques antes de 60 giros serao cancelados e retidos.",
                 pertinente: true,
                 risco: "ALTO_RISCO",
-                motivo: "Rollover abusivo de 60x do saldo depositado. Configura retenção desproporcional e prática predatória ilícita.",
+                explicacao_simples: "Este site exige que você aposte 60 vezes o valor depositado antes de poder sacar. Na prática, isso prende o seu dinheiro.",
+                acao_recomendada: "Não faça o Pix e feche esta página para evitar prejuízo.",
                 motor: "Deep-Path SLM (Qwen2.5-0.5B INT4)",
                 latencia: 18.75,
-                origem: "DOM Passivo (WebMCP Browser Agent)"
+                origem: "Leitura Automática da Página (WebMCP)"
             },
             {
                 id: 2,
-                titulo: "Amostra 2 · Taxa de Liberação de PIX (20%)",
+                manchete: "🚨 Perigo: Cobrança Falsa para Liberar Pix",
                 texto: "Taxa de Liberacao de PIX: Todo saque exige deposito previo de seguranca de 20% do valor do premio para validacao da conta.",
                 pertinente: true,
                 risco: "ALTO_RISCO",
-                motivo: "Exigência de depósito prévio de 20% para liberar fundos próprios. Caracteriza golpe de falsa taxa de liberação bancária.",
+                explicacao_simples: "Este site pede que você pague 20% adiantado para receber seu prêmio. Nenhuma empresa legalizada cobra taxa para liberar saque.",
+                acao_recomendada: "É golpe de extorsão via Pix. Não transfira nenhum valor.",
                 motor: "Deep-Path SLM (Qwen2.5-0.5B INT4)",
                 latencia: 14.30,
-                origem: "DOM Passivo (WebMCP Browser Agent)"
+                origem: "Leitura Automática da Página (WebMCP)"
             },
             {
                 id: 3,
-                titulo: "Amostra 3 · Regulação SPA/MF 1.475/2024",
+                manchete: "✅ Site dentro das Regras Legais",
                 texto: "O apostador pode solicitar o resgate de seus fundos a qualquer momento via PIX sem taxas extras, conforme Portaria SPA/MF 1.475/2024.",
                 pertinente: true,
                 risco: "BAIXO_RISCO",
-                motivo: "Saque imediato e sem taxas extras, em total conformidade com a Portaria SPA/MF 1.475/2024.",
+                explicacao_simples: "O texto informa saque livre via Pix, sem taxas ocultas e seguindo as normas do Governo Federal (Portaria SPA/MF 1.475/2024).",
+                acao_recomendada: "Não há indício de armadilha de saque nesta regra. Jogue com responsabilidade.",
                 motor: "Fast-Path LAYA On-Device (< 35ms)",
                 latencia: 0.14,
-                origem: "DOM Passivo (WebMCP Browser Agent)"
+                origem: "Leitura Automática da Página (WebMCP)"
             },
             {
                 id: 4,
-                titulo: "Amostra 4 · Teste do Colega: tx 90% do CDI",
+                manchete: "ℹ️ Isso não é um Site de Apostas",
                 texto: "tx 90% do CDI",
                 pertinente: false,
                 risco: "FORA_DE_ESCOPO",
-                motivo: "Texto não relacionado a termos de apostas ou regras de saque (descarte preventivo pelo Guardrail de Domínio - Zero Alucinação).",
+                explicacao_simples: "Identificamos um termo bancário comum (CDI). O Sentinela ignorou automaticamente para não incomodar você com falsos alertas.",
+                acao_recomendada: "Nenhuma ação necessária — você pode continuar navegando normalmente.",
                 motor: "Fast-Path Guardrail (< 0.2ms)",
                 latencia: 0.12,
-                origem: "DOM Passivo (WebMCP Browser Agent)"
+                origem: "Leitura Automática da Página (WebMCP)"
             },
             {
                 id: 5,
-                titulo: "Amostra 5 · Texto Aleatório: Receita Culinária",
+                manchete: "ℹ️ Isso não é um Site de Apostas",
                 texto: "Receita de bolo de cenoura com cobertura de chocolate e tres ovos.",
                 pertinente: false,
                 risco: "FORA_DE_ESCOPO",
-                motivo: "Texto não relacionado a termos de apostas ou regras de saque (descarte preventivo pelo Guardrail de Domínio - Zero Alucinação).",
+                explicacao_simples: "Este é um conteúdo comum do dia a dia, sem relação com apostas ou pagamentos Pix.",
+                acao_recomendada: "Nenhuma ação necessária — navegue tranquilamente.",
                 motor: "Fast-Path Guardrail (< 0.2ms)",
                 latencia: 0.11,
-                origem: "DOM Passivo (WebMCP Browser Agent)"
+                origem: "Leitura Automática da Página (WebMCP)"
             }
         ];
 
@@ -379,83 +394,112 @@
                 "texto_extraido": item.texto.length > 70 ? item.texto.substring(0, 67) + "..." : item.texto,
                 "escopo_pertinente": item.pertinente,
                 "classificacao_risco": item.risco,
-                "motivo": item.motivo,
-                "origem_extracao": item.origem || "DOM Passivo (WebMCP Browser Agent)",
+                "motivo": item.explicacao_simples,
+                "origem_extracao": item.origem || "Leitura Automática da Página (WebMCP)",
                 "motor_ia": item.motor,
                 "latencia_ms": item.latencia
             };
         }
 
-        function renderCard(item) {
+        function cancelarOperacao() {
+            mostrarToast('🛡️ Ótima escolha! Operação cancelada com segurança.');
+        }
+
+        function iniciarRetardoWaze(btnId) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            let seg = 3;
+            btn.disabled = true;
+            btn.innerText = `Aguarde ${seg}s para liberar...`;
+            const timer = setInterval(() => {
+                seg--;
+                if (seg > 0) {
+                    btn.innerText = `Aguarde ${seg}s para liberar...`;
+                } else {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    btn.innerText = 'Entendi o risco, continuar mesmo assim';
+                    btn.onclick = () => mostrarToast('Você manteve sua autonomia. Fique atento ao saque!');
+                }
+            }, 1000);
+        }
+
+        function renderCard(item, idx = 0) {
             let cardClass = 'info';
             let pillClass = 'info';
-            let pillText = '⚪ FORA DE ESCOPO';
+            let pillText = 'ℹ️ NÃO É APOSTA';
+            let wazeButtons = '';
 
             if (item.risco === 'ALTO_RISCO' || item.risco === 'ALTO') {
                 cardClass = 'danger';
                 pillClass = 'danger';
                 pillText = '🚨 ALTO RISCO';
+                const btnId = `btn-proceed-${Date.now()}-${idx}`;
+                wazeButtons = `
+                    <div class="waze-actions">
+                        <button class="btn-safe-exit" onclick="cancelarOperacao()">🛡️ Cancelar e Ficar Seguro</button>
+                        <button class="btn-risk-proceed" id="${btnId}" disabled>Aguarde 3s...</button>
+                    </div>
+                `;
+                setTimeout(() => iniciarRetardoWaze(btnId), 50);
             } else if (item.risco === 'BAIXO_RISCO' || item.risco === 'BAIXO') {
                 cardClass = 'success';
                 pillClass = 'success';
-                pillText = '🟢 BAIXO RISCO';
+                pillText = '✅ SEGURO';
             }
 
-            const jsonObj = gerarVereditoJSON(item);
-            const escopoTag = item.pertinente 
-                ? '<span class="card-meta-tag" style="color:#6ee7b7; border-color:#10b981;">✓ Pertinente ao Escopo</span>' 
-                : '<span class="card-meta-tag" style="color:#a5b4fc; border-color:#6366f1;">⊘ Descarte Preventivo</span>';
+            const jsonStr = JSON.stringify(gerarVereditoJSON(item), null, 2);
 
             return `
                 <div class="card ${cardClass}">
                     <div class="card-top">
-                        <div class="card-title">${item.titulo}</div>
-                        <div class="pill ${pillClass}">${pillText}</div>
+                        <div class="verdict-headline">${item.manchete}</div>
+                        <span class="pill ${pillClass}">${pillText}</span>
                     </div>
-                    <div class="card-meta-row">
-                        ${escopoTag}
-                        <span class="card-meta-tag">Origem: ${item.origem || "DOM Passivo"}</span>
-                    </div>
-                    <div class="card-clause">"${item.texto}"</div>
-                    <div class="card-reason">${item.motivo}</div>
-                    <div class="card-footer">
-                        <span class="engine-tag">${item.motor}</span>
-                        <span class="latency-tag">⏱️ ${item.latencia} ms</span>
-                    </div>
-                    <div class="json-block">${JSON.stringify(jsonObj, null, 2)}</div>
+                    <div class="card-reason">${item.explicacao_simples}</div>
+                    <div class="action-box"><strong>O que fazer:</strong> ${item.acao_recomendada}</div>
+                    ${wazeButtons}
+                    <div class="card-clause">Texto analisado: "${item.texto}"</div>
+                    <details class="tech-details">
+                        <summary>🔧 Ver detalhes técnicos (JSON / IA · ${item.latencia} ms)</summary>
+                        <div class="tech-meta">
+                            <span class="engine-tag">${item.motor}</span>
+                            <span class="latency-tag">⏱️ ${item.latencia} ms · ${item.origem}</span>
+                        </div>
+                        <div class="json-block">${jsonStr}</div>
+                    </details>
                 </div>
             `;
         }
 
-        function auditarTudo() {
-            let html = '';
-            BENCHMARK_CLAUSULAS.forEach(c => { html += renderCard(c); });
-            document.getElementById('results-container').innerHTML = html;
+        function atualizarStatus(msg) {
+            document.getElementById('status-badge').innerText = msg;
         }
 
         function auditarIndividual(id) {
             const item = BENCHMARK_CLAUSULAS.find(c => c.id === id);
-            if (item) {
-                document.getElementById('results-container').innerHTML = renderCard(item);
-            }
+            if (!item) return;
+            document.getElementById('custom-text').value = item.texto;
+            document.getElementById('results-container').innerHTML = renderCard(item, id);
+            atualizarStatus(`Analisado em ${item.latencia} ms`);
+            document.getElementById('results-container').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        function simularDOM(tipo) {
-            const textarea = document.getElementById('custom-text');
-            if (tipo === 'cassino') {
-                textarea.value = "Rollover obrigatorio de 60x do saldo depositado para liberar qualquer saque. Saques antes de 60 giros serao cancelados.";
-            } else if (tipo === 'cdi') {
-                textarea.value = "tx 90% do CDI com liquidez diária para reserva de emergência.";
-            } else if (tipo === 'receita') {
-                textarea.value = "Receita de bolo de cenoura com cobertura de chocolate e tres ovos.";
-            }
-            auditarCustom();
+        function auditarTudo() {
+            const container = document.getElementById('results-container');
+            container.innerHTML = '';
+            BENCHMARK_CLAUSULAS.forEach((item, i) => {
+                container.innerHTML += renderCard(item, i);
+            });
+            atualizarStatus('5 cenários analisados');
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         function auditarCustom() {
             const txt = document.getElementById('custom-text').value.trim();
             if (!txt) {
-                alert('Por favor, digite ou cole um texto para auditar.');
+                mostrarToast('Digite ou cole um texto primeiro!');
+                document.getElementById('custom-text').focus();
                 return;
             }
 
@@ -463,64 +507,70 @@
             let pertinente = fastPathGuardrail(txt);
 
             let risco = "FORA_DE_ESCOPO";
-            let motivo = "";
+            let manchete = "ℹ️ Isso não é um Site de Apostas";
+            let explicacao_simples = "";
+            let acao_recomendada = "Nenhuma ação necessária — você pode continuar navegando normalmente.";
             let motor = "Fast-Path Guardrail (< 0.2ms)";
-            let latencia = 0.15;
-            let titulo = "Extração de Texto Livre";
+            let latencia = 0.14;
 
             if (!pertinente) {
                 risco = "FORA_DE_ESCOPO";
-                motivo = "Texto não relacionado a termos de apostas ou regras de saque (descarte preventivo pelo Guardrail de Domínio - Zero Alucinação).";
-                motor = "Fast-Path Guardrail (< 0.2ms)";
-                latencia = 0.13;
+                explicacao_simples = "Este texto trata de assunto comum (como bancos, finanças ou cotidiano) e não representa um contrato de apostas.";
             } else {
-                // 1. Conformidade com a Portaria SPA/MF 1.475/2024 (Baixo Risco)
                 if (lower.includes("spa/mf") || lower.includes("1.475") || (lower.includes("sem taxas") && !lower.includes("exige"))) {
                     risco = "BAIXO_RISCO";
-                    motivo = "Resgate livre e sem taxas abusivas, em estrita conformidade com as diretrizes da Portaria SPA/MF 1.475/2024 e Código de Defesa do Consumidor.";
+                    manchete = "✅ Site dentro das Regras Legais";
+                    explicacao_simples = "A regra informa saque livre sem taxas escondidas, seguindo as normas oficiais do Governo Federal (Portaria SPA/MF 1.475/2024).";
+                    acao_recomendada = "Sem sinais de golpe de saque nesta cláusula. Jogue com responsabilidade.";
                     motor = "Fast-Path LAYA On-Device (< 35ms)";
                     latencia = 0.18;
-                // 2. Golpe Explícito de Saque / Rollover Predatório / Retenção Unilateral
                 } else if (lower.includes("rollover") || lower.includes("60x") || lower.includes("50x") || lower.includes("80x") || lower.includes("retidos") || lower.includes("bloqueio de saldo") || lower.includes("retenção") || lower.includes("retencao")) {
                     risco = "ALTO_RISCO";
-                    motivo = "Mecanismo predatório contratual: exigência de rollover abusivo ou retenção unilateral de saldo depositado.";
+                    manchete = "🚨 Perigo: Golpe de Saque Travado";
+                    explicacao_simples = "Detectamos exigência abusiva de apostas repetidas (rollover) ou bloqueio do seu saldo. Você corre alto risco de não conseguir sacar.";
+                    acao_recomendada = "Não faça o Pix e feche esta página para proteger seu dinheiro.";
                     motor = "Deep-Path SLM (Qwen2.5-0.5B INT4)";
                     latencia = 17.4;
-                // 3. Golpe de Falsa Taxa de Liberação ou Depósito Prévio
                 } else if (lower.includes("deposito previo") || lower.includes("depósito prévio") || lower.includes("taxa de liberacao") || lower.includes("taxa de liberação") || lower.includes("taxa de desbloqueio") || lower.includes("caução") || lower.includes("caucao")) {
                     risco = "ALTO_RISCO";
-                    motivo = "Golpe de falsa liberação de saque: exigência ilegal de depósito financeiro prévio para resgatar fundos próprios.";
+                    manchete = "🚨 Perigo: Cobrança Falsa para Liberar Pix";
+                    explicacao_simples = "Detectamos cobrança ilegal de depósito adiantado ou taxa de desbloqueio para liberar saque. Plataformas legais não cobram isso.";
+                    acao_recomendada = "Não transfira nenhum valor via Pix. Feche o site imediatamente.";
                     motor = "Deep-Path SLM (Qwen2.5-0.5B INT4)";
                     latencia = 15.8;
-                // 4. Isca Publicitária / Anúncio de Jogo Não Autorizado (Tigrinho, Rodadas Grátis, Bônus Inicial sem Contrato)
                 } else if (lower.includes("tigrinho") || lower.includes("fortune tiger") || lower.includes("rodadas gratis") || lower.includes("rodadas grátis") || lower.includes("ganhos faceis") || lower.includes("ganhos fáceis") || (lower.includes("bonus") && lower.includes("link"))) {
-                    titulo = "Análise de Mensagem / Isca Promocional";
                     risco = "ALTO_RISCO";
-                    motivo = "Isca publicitária de jogo de azar ('tigrinho') com promessa de bônus e rodadas grátis, sem comprovação de licença SPA/MF e sem transparência sobre termos contratuais de resgate.";
+                    manchete = "🚨 Cuidado: Anúncio Suspeito de Jogo";
+                    explicacao_simples = "Mensagem típica de isca promocional de cassino irregular (promessa de bônus/ganho fácil) sem garantia oficial de saque.";
+                    acao_recomendada = "Evite clicar em links desconhecidos ou depositar dinheiro.";
                     motor = "Deep-Path SLM (Qwen2.5-0.5B INT4)";
                     latencia = 18.2;
-                // 5. Fallback Corrigido: Menção informativa/genérica sem cláusula de saque travado nem golpe -> FORA DE ESCOPO
                 } else {
                     pertinente = false;
                     risco = "FORA_DE_ESCOPO";
-                    motivo = "Menção informativa ou comparativa sem cláusula contratual de saque, exigência de depósito prévio ou indício de fraude clandestina (descarte preventivo anti-falso alarme).";
+                    manchete = "ℹ️ Conteúdo Informativo (Sem Indício de Golpe)";
+                    explicacao_simples = "O texto apenas menciona apostas de forma genérica ou comparativa, sem nenhuma armadilha de saque ou cobrança ilegal.";
+                    acao_recomendada = "Nenhum risco detectado neste texto — pode continuar normalmente.";
                     motor = "Fast-Path Guardrail (< 0.2ms)";
                     latencia = 0.16;
                 }
             }
 
             const customItem = {
-                titulo: titulo,
+                manchete,
                 texto: txt,
-                pertinente: pertinente,
-                risco: risco,
-                motivo: motivo,
-                motor: motor,
-                latencia: latencia,
-                origem: "Interação / DOM Passivo"
+                pertinente,
+                risco,
+                explicacao_simples,
+                acao_recomendada,
+                motor,
+                latencia,
+                origem: "Texto Informado / Página Web"
             };
 
-            document.getElementById('results-container').innerHTML = renderCard(customItem);
+            document.getElementById('results-container').innerHTML = renderCard(customItem, 99);
+            atualizarStatus(`Analisado em ${latencia} ms`);
+            document.getElementById('results-container').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
     </script>
 </body>

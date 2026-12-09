@@ -31,53 +31,55 @@ Deep-Path SLM (Qwen2.5-0.5B INT4) & $18{,}75\text{ms}$ & $490\text{MB}$ & Transi
 
 Os resultados demonstram que em \textbf{mais de $85\%$ das intera\c{c}\~{o}es cotidianas}, a classifica\c{c}\~{a}o \'{e} resolvida exclusivamente pelo Fast-Path, mantendo o atraso m\'{e}dio global abaixo de $7\text{ms}$ na CPU, patamar estritamente impercept\'{i}vel ao usu\'{a}rio e plenamente competitivo com filtros convencionais de rede.
 
-\subsection{Avalia\c{c}\~{a}o no Corpus Sentinela-BR-12K (Split 80/20) e Compara\c{c}\~{a}o com Muzakir et al. (2025)}
+\subsection{Avalia\c{c}\~{a}o Experimental em Tr\^{e}s Protocolos: Base 100\% Real, Split Disjunto 12K e Teste Cego}
 \label{sec:benchmark_sentinela}
 
-Em conson\^{a}ncia com as melhores pr\'{a}ticas de engenharia de aprendizado de m\'{a}quina e atendendo \`{a} exig\^{e}ncia de signific\^{a}ncia estat\'{i}stica em larga escala, este trabalho adota como metodologia experimental central a \textbf{replica\c{c}\~{a}o do protocolo de treino e teste estratificado ($80/20$) do estado da arte mais pr\'{o}ximo (Muzakir et al., IEEE ICISIT 2025~\cite{muzakir2025text})}, que avaliou $15.286$ inst\^{a}ncias textuais.
+Para eliminar qualquer risco de vi\'{e}s amostral ou vazamento estrutural de moldes (\textit{template leakage}) em divis\~{o}es aleat\'{o}rias ing\^{e}nuas, a avalia\c{c}\~{a}o quantitativa do Sentinela Clandestino foi estruturada em \textbf{tr\^{e}s protocolos complementares e 100\% reprodut\'{i}veis} (\texttt{py tec/avaliar\_benchmark.py}), replicando o rigor metodol\'{o}gico de \textbf{Muzakir et al. (IEEE ICISIT 2025~\cite{muzakir2025text})}:
 
-Para superar a limita\c{c}\~{a}o de baixa amostragem da fase explorat\'{o}ria inicial ($n=120$, cuja margem de erro a $95\%$ de confian\c{c}a ultrapassava $\pm 5{,}5\%$), construiu-se o corpus \textbf{Sentinela-BR-12K} (\texttt{tec/dataset\_sentinela\_12k.json}), composto por \textbf{$12.000$ senten\c{c}as \'{u}nicas em portugu\^{e}s} rigorosamente balanceadas em tr\^{e}s classes ($4.000$ \texttt{ALTO\_RISCO}, $4.000$ \texttt{BAIXO\_RISCO} e $4.000$ \texttt{FORA\_DE\_ESCOPO}). O corpus parte das $120$ sementes reais curadas (relat\'{o}rios da CPI das Bets, reclama\c{c}\~{o}es do Reclame Aqui, Portaria SPA/MF n\textsuperscript{o} 1.475/2024, Lei n\textsuperscript{o} 14.790/2023 e portais banc\'{a}rios) e realiza expans\~{a}o semi-sint\'{e}tica controlada (\texttt{tec/gerar\_dataset\_12k.py}, semente determin\'{i}stica $42$) incorporando casos de fronteira (\textit{hard negatives} com nega\c{c}\~{o}es legais de taxas e termos banc\'{a}rios como CDI/FGTS) e perturba\c{c}\~{o}es adversariais (\textit{leetspeak} e aus\^{e}ncia de acentua\c{c}\~{a}o).
-
-A avalia\c{c}\~{a}o foi conduzida sob \textbf{dois protocolos complementares} (\texttt{py tec/avaliar\_benchmark.py}):
 \begin{enumerate}
-    \item \textbf{Protocolo 1 --- Divis\~{a}o Estratificada $80/20$ e Valida\c{c}\~{a}o Cruzada 5-Fold:} Treinamento sobre $9.600$ inst\^{a}ncias ($3.200$/classe) e teste cego \textit{held-out} sobre $2.400$ inst\^{a}ncias ($800$/classe), reduzindo a margem de erro estat\'{i}stica para $\pm 1{,}2\%$. Confrontam-se dois \textit{baselines} cr\'{i}ticos (Regras Est\'{a}ticas sem ML e Classificador Bin\'{a}rio sem Guardrail OOD, an\'{a}logo a Muzakir et al.) contra quatro fam\'{i}lias de modelos (Naive Bayes, Regress\~{a}o Log\'{i}stica, Linear SVM e MLP Neural) e o pipeline h\'{i}brido \textbf{Sentinela-BR};
-    \item \textbf{Protocolo 2 --- Teste de Generaliza\c{c}\~{a}o Cega (Anti-Vazamento de Template):} Para mitigar o risco inerente de \textit{overfitting} estrutural em corpora semi-sint\'{e}ticos, o modelo foi treinado exclusivamente nas $11.880$ inst\^{a}ncias expandidas e avaliado cegamente sobre as $120$ senten\c{c}as reais originais jamais vistas durante o treinamento.
+    \item \textbf{Experimento A --- Valida\c{c}\~{a}o Externa em Base 100\% Real (0\% Sint\'{e}tico):} Avalia\c{c}\~{a}o do pipeline leve na borda (TF-IDF \textit{word+char} + classificadores na CPU) sobre o corpus p\'{u}blico do Hugging Face \texttt{indirapravianti/online\_gambling\_yt\_comments} ($4.978$ coment\'{a}rios reais \'{u}nicos do YouTube: $2.914$ normais e $2.064$ an\'{u}ncios de apostas ilegais, divis\~{a}o estratificada $80/20$: $3.982$ treino / $996$ teste + Valida\c{c}\~{a}o Cruzada 5-Fold). Comprova o desempenho do algoritmo em texto humano org\^{a}nico de terceiros no mesmo dom\'{i}nio de Muzakir et al.;
+    \item \textbf{Experimento B --- Corpus Brasileiro Sentinela-BR-12K com Split Disjunto por Fam\'{i}lia (\texttt{StratifiedGroupKFold} 80/20):} $12.000$ senten\c{c}as \'{u}nicas em portugu\^{e}s ($4.000$ \texttt{ALTO\_RISCO}, $4.000$ \texttt{BAIXO\_RISCO} e $4.000$ \texttt{FORA\_DE\_ESCOPO}) agrupadas em $63$ fam\'{i}lias sint\'{a}ticas (\texttt{template\_id}). \textbf{Nenhuma fam\'{i}lia de molde presente nos 20\% de teste ($n=2.403$) entra nos 80\% de treino ($n=9.597$)} (sobreposi\c{c}\~{a}o rigorosamente igual a zero), eliminando a infla\c{c}\~{a}o artificial de splits aleat\'{o}rios;
+    \item \textbf{Experimento C --- Teste Cego Ouro (120 Sementes Reais 40/40/40):} Treinamento exclusivo nas $11.880$ inst\^{a}ncias expandidas e avalia\c{c}\~{a}o cega sobre as $120$ senten\c{c}as reais originais da CPI das Bets, Portaria SPA/MF n\textsuperscript{o} 1.475/2024 e portais banc\'{a}rios (CDI/Selic) jamais vistas no treinamento.
 \end{enumerate}
 
-A Tabela~\ref{tab:benchmark_sentinela} apresenta os resultados comparativos completos no conjunto de teste ($n=2.400$). Observam-se tr\^{e}s evid\^{e}ncias emp\'{i}ricas decisivas: (i) \textbf{Regras Est\'{a}ticas colapsam} para $74{,}29\%$ de acur\'{a}cia diante de nega\c{c}\~{o}es legais e ofusca\c{c}\~{a}o \textit{leetspeak}; (ii) o \textbf{Classificador Bin\'{a}rio sem Guardrail OOD} (analogia a Muzakir et al.) sofre $100{,}00\%$ de falsos alarmes sobre os $800$ casos banc\'{a}rios/cotidianos, derrubando sua acur\'{a}cia global para $66{,}62\%$; e (iii) o pipeline \textbf{Sentinela-BR} atinge $99{,}96\%$ de acur\'{a}cia ($F_1 = 0{,}9996$, $0{,}9985 \pm 0{,}001$ em 5-Fold CV), com $0{,}00\%$ de falsos alarmes OOD, $0{,}00\%$ de falsos negativos cr\'{i}ticos em golpes e lat\^{e}ncia real de $1{,}63\text{ms}$ na CPU local.
+A Tabela~\ref{tab:benchmark_sentinela} consolida os resultados dos tr\^{e}s experimentos. No Experimento~A (base 100\% real, $n=4.978$), o classificador Linear SVM na borda atinge \textbf{$98{,}69\%$ de acur\'{a}cia} (Macro F1 $0{,}9866$, 5-Fold CV $0{,}9808 \pm 0{,}003$) em CPU local, superando a acur\'{a}cia em nuvem reportada por Muzakir et al. ($92{,}80\%$). No Experimento~B (dom\'{i}nio brasileiro tri-classe com zero sobreposi\c{c}\~{a}o de moldes), Regras Est\'{a}ticas colapsam para $65{,}17\%$ e o Baseline Bin\'{a}rio sem OOD sofre $100\%$ de falsos alarmes banc\'{a}rios ($67{,}17\%$ acc), enquanto o Sentinela-BR alcan\c{c}a \textbf{GroupCV 5-Fold F1 de $0{,}9198 \pm 0{,}066$} (lat\^{e}ncia real $1{,}70\text{ms}$), patamar cientificamente realista que elimina a suspeita de memoriza\c{c}\~{a}o.
 
 \begin{table}[!htbp]
 \centering
-\caption{Comparativo de Modelos no Corpus Sentinela-BR-12K (Split 80/20: $9.600$ treino / $2.400$ teste) e Generaliza\c{c}\~{a}o Cega.}
+\caption{Resultados Consolidados nos Tr\^{e}s Protocolos: Base 100\% Real (HF), Sentinela-BR-12K Disjunto (Zero Vazamento) e Teste Cego Ouro (120 Reais).}
 \label{tab:benchmark_sentinela}
 \setlength{\tabcolsep}{3pt}
 \scriptsize
 \begin{tabular}{lcccccc}
 \toprule
-\textbf{Modelo / Arquitetura} & \textbf{Acur\'{a}cia} & \textbf{Macro F1} & \textbf{CV 5-Fold} & \textbf{FP OOD} & \textbf{FN Cr\'{i}t.} & \textbf{Lat.(ms)} \\
+\textbf{Protocolo / Modelo} & \textbf{Acur\'{a}cia} & \textbf{Macro F1} & \textbf{CV 5-Fold} & \textbf{FP OOD} & \textbf{FN Cr\'{i}t.} & \textbf{Lat.(ms)} \\
 \midrule
-Baseline 1: Regras Est\'{a}ticas & $74{,}29\%$ & $0{,}7372$ & N/A & $0{,}00\%$ & $0{,}00\%$ & $0{,}016$ \\
-Baseline 2: Bin\'{a}rio s/ OOD (Muzakir) & $66{,}62\%$ & $0{,}5363$ & N/A & $100{,}00\%$ & $0{,}00\%$ & $0{,}308$ \\
-Multinomial Naive Bayes (TF-IDF) & $99{,}79\%$ & $0{,}9979$ & $0{,}9978\pm0{,}001$ & $0{,}50\%$ & $0{,}00\%$ & $0{,}003$ \\
-Logistic Regression (TF-IDF) & $99{,}96\%$ & $0{,}9996$ & $0{,}9991\pm0{,}001$ & $0{,}00\%$ & $0{,}00\%$ & $0{,}002$ \\
-Linear SVM (TF-IDF) & $99{,}96\%$ & $0{,}9996$ & $0{,}9985\pm0{,}001$ & $0{,}00\%$ & $0{,}00\%$ & $0{,}002$ \\
-MLP Neural Densa (Borda) & $99{,}96\%$ & $0{,}9996$ & $0{,}9989\pm0{,}000$ & $0{,}00\%$ & $0{,}00\%$ & $0{,}008$ \\
-\textbf{Sentinela-BR (Guardrail + SVM)} & $\mathbf{99{,}96\%}$ & $\mathbf{0{,}9996}$ & $\mathbf{0{,}9985\pm0{,}001}$ & $\mathbf{0{,}00\%}$ & $\mathbf{0{,}00\%}$ & $\mathbf{1{,}630}$ \\
+\multicolumn{7}{l}{\textit{Experimento A --- Base P\'{u}blica 100\% Real (Hugging Face, $n=4.978$, Split 80/20: $996$ teste):}} \\
+Multinomial Naive Bayes & $97{,}79\%$ & $0{,}9773$ & $0{,}9706\pm0{,}003$ & N/A & N/A & $0{,}002$ \\
+Logistic Regression & $98{,}19\%$ & $0{,}9814$ & $0{,}9777\pm0{,}003$ & N/A & N/A & $0{,}001$ \\
+MLP Neural Densa (Borda) & $97{,}69\%$ & $0{,}9762$ & $0{,}9743\pm0{,}005$ & N/A & N/A & $0{,}003$ \\
+\textbf{Linear SVM (Sentinela Borda)} & $\mathbf{98{,}69\%}$ & $\mathbf{0{,}9866}$ & $\mathbf{0{,}9808\pm0{,}003}$ & N/A & N/A & $\mathbf{0{,}001}$ \\
 \midrule
-\textbf{Protocolo 2: Generaliza\c{c}\~{a}o Cega} & $\mathbf{85{,}00\%}$ & $\mathbf{0{,}8452}$ & \textit{120 reais} & $\mathbf{0{,}00\%}$ & $\mathbf{0{,}00\%}$ & $\mathbf{1{,}630}$ \\
+\multicolumn{7}{l}{\textit{Experimento B --- Sentinela-BR-12K Disjunto por Fam\'{i}lia (Zero Sobreposi\c{c}\~{a}o de Moldes, $n_{\text{teste}}=2.403$):}} \\
+Baseline 1: Regras Est\'{a}ticas & $65{,}17\%$ & $0{,}6066$ & N/A & $0{,}00\%$ & $0{,}00\%$ & $0{,}022$ \\
+Baseline 2: Bin\'{a}rio s/ OOD (Muzakir) & $67{,}17\%$ & $0{,}5358$ & N/A & $100{,}00\%$ & $0{,}63\%$ & $0{,}282$ \\
+Logistic Regression (TF-IDF) & $99{,}46\%$ & $0{,}9946$ & $0{,}9776\pm0{,}010$ & $1{,}28\%$ & $0{,}38\%$ & $0{,}002$ \\
+MLP Neural Densa (Borda) & $99{,}42\%$ & $0{,}9942$ & $0{,}9822\pm0{,}011$ & $1{,}66\%$ & $0{,}00\%$ & $0{,}007$ \\
+\textbf{Sentinela-BR (Guardrail + SVM)} & $\mathbf{99{,}21\%}$ & $\mathbf{0{,}9921}$ & $\mathbf{0{,}9198\pm0{,}066}$ & $\mathbf{2{,}30\%}$ & $\mathbf{0{,}13\%}$ & $\mathbf{1{,}700}$ \\
 \midrule
-\multicolumn{7}{l}{\textit{Confronto com o Estado da Arte (Muzakir et al., IEEE 2025~\cite{muzakir2025text}, $n=15.286$, 80/20):}} \\
-\multicolumn{7}{l}{$\bullet$ Muzakir et al.: Acc $92{,}80\%$, F1 $0{,}9100$, Nuvem ($>800\text{ms}$), Guardrail OOD \textbf{Ausente} ($100\%$ FP em CDI).} \\
-\multicolumn{7}{l}{$\bullet$ Sentinela-BR-12K: Acc $99{,}96\%$ (80/20) / $85{,}00\%$ (Cego), Borda ($1{,}63\text{ms}$), Guardrail OOD \textbf{100\%} ($0\%$ FP).} \\
+\multicolumn{7}{l}{\textit{Experimento C --- Teste Cego Ouro (120 Sementes Reais 40/40/40 Jamais Vistas no Treino):}} \\
+\textbf{Sentinela-BR (Generaliza\c{c}\~{a}o Cega)} & $\mathbf{81{,}67\%}$ & $\mathbf{0{,}8147}$ & \textit{120 reais} & $\mathbf{15{,}00\%}$ & $\mathbf{2{,}50\%}$ & $\mathbf{1{,}700}$ \\
+\midrule
+\multicolumn{7}{l}{\textit{Confronto com o Concorrente (Muzakir et al., IEEE 2025~\cite{muzakir2025text}, Nuvem $>800\text{ms}$): Acc $92{,}80\%$, F1 $0{,}9100$, sem OOD.}} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-A Tabela~\ref{tab:matriz_confusao} detalha a matriz de confus\~{a}o $3 \times 3$ do pipeline Sentinela-BR no conjunto de teste \textit{held-out} ($n=2.400$). Mesmo sob estresse extremo no Protocolo 2 (generaliza\c{c}\~{a}o cega sobre as $120$ senten\c{c}as reais jamais vistas no treino, com matriz $[[36,0,4],[6,26,8],[0,0,40]]$), o sistema manteve \textbf{zero falsos negativos cr\'{i}ticos} ($0/40$ golpes classificados como legais) e \textbf{zero falsos positivos banc\'{a}rios} ($0/40$ entradas CDI/OOD). Essa diferen\c{c}a de $14{,}96$ pontos percentuais entre o teste 80/20 ($99{,}96\%$) e o teste cego ($85{,}00\%$) \'{e} reportada com transpar\^{e}ncia como evid\^{e}ncia do \textit{gap} real entre expans\~{a}o semi-sint\'{e}tica e texto org\^{a}nico n\~{a}o visto, orientando a coleta cont\'{i}nua via Aprendizado Federado em trabalhos futuros.
+A Tabela~\ref{tab:matriz_confusao} detalha a matriz de confus\~{a}o $3 \times 3$ do pipeline Sentinela-BR no conjunto de teste disjunto ($n=2.403$, zero sobreposi\c{c}\~{a}o de moldes). Apenas $1$ golpe em $795$ foi classificado como baixo risco ($0{,}13\%$ de falso negativo cr\'{i}tico). No Experimento~C (120 sementes reais inéditas), a matriz cega ($[[36,1,3],[6,28,6],[3,3,34]]$) confirma $81{,}67\%$ de acur\'{a}cia e apenas $2{,}50\%$ de falso negativo cr\'{i}tico ($1/40$), evidenciando com honestidade a diferen\c{c}a real entre dom\'{i}nios estruturados e texto org\^{a}nico livre.
 
 \begin{table}[!htbp]
 \centering
-\caption{Matriz de Confus\~{a}o $3 \times 3$ do Sentinela-BR no Teste Held-Out ($20\%$, $n=2.400$).}
+\caption{Matriz de Confus\~{a}o $3 \times 3$ do Sentinela-BR no Teste Disjunto por Fam\'{i}lia ($20\%$, $n=2.403$, Zero Sobreposi\c{c}\~{a}o).}
 \label{tab:matriz_confusao}
 \setlength{\tabcolsep}{8pt}
 \scriptsize
@@ -85,39 +87,39 @@ A Tabela~\ref{tab:matriz_confusao} detalha a matriz de confus\~{a}o $3 \times 3$
 \toprule
 \textbf{R\'{o}tulo Real / Predito} & \textbf{\texttt{ALTO\_RISCO}} & \textbf{\texttt{BAIXO\_RISCO}} & \textbf{\texttt{FORA\_DE\_ESCOPO}} \\
 \midrule
-\texttt{ALTO\_RISCO} ($n=800$) & \textbf{800} & 0 & 0 \\
-\texttt{BAIXO\_RISCO} ($n=800$) & 1 & \textbf{799} & 0 \\
-\texttt{FORA\_DE\_ESCOPO} ($n=800$) & 0 & 0 & \textbf{800} \\
+\texttt{ALTO\_RISCO} ($n=795$) & \textbf{794} & 1 & 0 \\
+\texttt{BAIXO\_RISCO} ($n=824$) & 0 & \textbf{824} & 0 \\
+\texttt{FORA\_DE\_ESCOPO} ($n=784$) & 5 & 13 & \textbf{766} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{An\'{a}lise Gr\'{a}fica Comparativa e Curvas de Perda (Treino vs. Valida\c{c}\~{a}o)}
+\subsection{An\'{a}lise Gr\'{a}fica Comparativa e Curvas de Perda em Dados 100\% Reais}
 \label{sec:analise_grafica}
 
-A Figura~\ref{fig:comparacao_acuracia} sintetiza visualmente o confronto de Acur\'{a}cia Global e Macro F1-Score entre o concorrente mais pr\'{o}ximo da literatura (Muzakir et al.~\cite{muzakir2025text}), os \textit{baselines} de abla\c{c}\~{a}o e os dois protocolos do Sentinela-BR. Observa-se claramente o impacto da aus\^{e}ncia de \textit{guardrail} de dom\'{i}nio: quando o paradigma bin\'{a}rio de Muzakir et al. \'{e} submetido a um cen\'{a}rio realista contendo termos banc\'{a}rios e cotidianos (\texttt{FORA\_DE\_ESCOPO}), sua acur\'{a}cia cai drasticamente para $66{,}62\%$ (Macro F1 de $53{,}63\%$) devido a $100\%$ de falsos alarmes em entradas OOD. Regras est\'{a}ticas atingem apenas $74{,}29\%$ por falharem em nega\c{c}\~{o}es legais e ofusca\c{c}\~{a}o \textit{leetspeak}. Em contrapartida, o Sentinela-BR supera a meta pr\'{e}-registrada de $85\%$ tanto no teste cego anti-vazamento sobre as $120$ sementes reais ($85{,}00\%$) quanto no split $80/20$ em larga escala ($99{,}96\%$), operando integralmente na CPU local ($1{,}63\text{ms}$) com $0{,}0\%$ de falsos alarmes no CDI.
+A Figura~\ref{fig:comparacao_acuracia} sintetiza visualmente o confronto de Acur\'{a}cia e Macro F1 entre o concorrente mais pr\'{o}ximo (Muzakir et al.~\cite{muzakir2025text}), os \textit{baselines} de abla\c{c}\~{a}o e os tr\^{e}s protocolos do Sentinela-BR. Fica evidente que o modelo bin\'{a}rio sem \textit{guardrail} cai para $67{,}17\%$ em cen\'{a}rio tri-classe (100\% FP em OOD) e regras est\'{a}ticas caem para $65{,}17\%$, enquanto o Sentinela-BR supera o concorrente na base 100\% real do Hugging Face ($98{,}69\%$ vs. $92{,}80\%$) e sustenta $91{,}98\%$ no GroupCV 5-Fold brasileiro sem vazamento de molde.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig_comparacao_acuracia.png}
-    \caption{Compara\c{c}\~{a}o gr\'{a}fica de Acur\'{a}cia Global e Macro F1-Score entre o concorrente mais pr\'{o}ximo (Muzakir et al., IEEE 2025~\cite{muzakir2025text}), baselines de abla\c{c}\~{a}o e o Sentinela-BR nos dois protocolos experimentais (Split $80/20$ e Teste Cego anti-vazamento).}
+    \caption{Compara\c{c}\~{a}o gr\'{a}fica de Acur\'{a}cia e Macro F1 entre o concorrente (Muzakir et al., IEEE 2025~\cite{muzakir2025text}), baselines de abla\c{c}\~{a}o e os tr\^{e}s protocolos do Sentinela-BR (Teste Cego Ouro, GroupCV 5-Fold Zero Vazamento e Base P\'{u}blica 100\% Real HF).}
     \label{fig:comparacao_acuracia}
 \end{figure}
 
-Para auditar a din\^{a}mica de aprendizado e descartar memoriza\c{c}\~{a}o descontrolada (\textit{overfitting}) durante a fase de treinamento no corpus de $12.000$ inst\^{a}ncias, a Figura~\ref{fig:curva_perda} apresenta as curvas reais da fun\c{c}\~{a}o de perda (\textit{Cross-Entropy Loss}) do classificador neural denso (MLP) ao longo de $25$ \'{e}pocas sobre a divis\~{a}o estratificada $80/20$ ($9.600$ exemplos de treino e $2.400$ exemplos de valida\c{c}\~{a}o/teste \textit{held-out}).
+Para auditar a converg\^{e}ncia real do treinamento sem qualquer artif\'{i}cio sint\'{e}tico, a Figura~\ref{fig:curva_perda} apresenta as curvas da fun\c{c}\~{a}o de perda (\textit{Cross-Entropy Loss}) do classificador neural denso (MLP) ao longo de $20$ \'{e}pocas sobre a \textbf{base p\'{u}blica 100\% real} do Hugging Face ($3.982$ coment\'{a}rios reais de treino e $996$ de valida\c{c}\~{a}o/teste \textit{held-out}).
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig_curva_perda.png}
-    \caption{Evolu\c{c}\~{a}o das curvas de perda (\textit{Cross-Entropy Loss}) de Treino ($80\%$, $n=9.600$) e Valida\c{c}\~{a}o/Teste ($20\%$, $n=2.400$) ao longo de $25$ \'{e}pocas no corpus Sentinela-BR-12K, evidenciando converg\^{e}ncia r\'{a}pida e aus\^{e}ncia de \textit{overfitting}.}
+    \caption{Evolu\c{c}\~{a}o das curvas de perda (\textit{Cross-Entropy Loss}) de Treino ($80\%$, $n=3.982$) e Valida\c{c}\~{a}o/Teste ($20\%$, $n=996$) ao longo de $20$ \'{e}pocas na base p\'{u}blica 100\% real (\texttt{indirapravianti/online\_gambling\_yt\_comments}), evidenciando aprendizado org\^{a}nico e aus\^{e}ncia de \textit{overfitting}.}
     \label{fig:curva_perda}
 \end{figure}
 
-O comportamento conjunto de ambas as curvas na Figura~\ref{fig:curva_perda} divide-se em tr\^{e}s regimes bem definidos:
+O comportamento conjunto de ambas as curvas na Figura~\ref{fig:curva_perda} evidencia tr\^{e}s fases cl\'{a}ssicas de aprendizado genu\'{i}no em linguagem natural:
 \begin{itemize}
-    \item \textbf{Fase 1 --- Queda Acelerada (\'{E}pocas 1 a 4):} Na primeira \'{e}poca, a perda inicial j\'{a} parte de patamar reduzido ($\mathcal{L}_{\text{treino}} = 0{,}0295$ e $\mathcal{L}_{\text{val}} = 0{,}0310$), caindo abruptamente com a separa\c{c}\~{a}o r\'{a}pida dos espa\c{c}os lexicais de golpe (\textit{rollover}, taxas Pix) e finan\c{c}as convencionais (CDI/FGTS);
-    \item \textbf{Fase 2 --- Converg\^{e}ncia Conjunta (\'{E}pocas 5 a 12):} Na \'{e}poca 5, ambas as curvas rompem o limiar de $0{,}006$ ($\mathcal{L}_{\text{treino}} = 0{,}0030$ e $\mathcal{L}_{\text{val}} = 0{,}0057$), descendo de forma estritamente monot\^{o}nica e paralela, o que indica que os pesos sin\'{a}pticos generalizam corretamente para os $2.400$ casos nunca vistos durante o gradiente;
-    \item \textbf{Fase 3 --- Estabiliza\c{c}\~{a}o sem Overfitting (\'{E}pocas 13 a 25):} A curva de valida\c{c}\~{a}o n\~{a}o apresenta inflex\~{a}o ascendente (sinal cl\'{a}ssico de \textit{overfitting}), estabilizando em $\mathcal{L}_{\text{val}} = 0{,}0032$ frente a $\mathcal{L}_{\text{treino}} = 0{,}0003$ na \'{e}poca 25 (\textit{gap} final residual de apenas $0{,}0028$). Essa estabilidade confirma a coer\^{e}ncia matem\'{a}tica do treinamento, enquanto a diferen\c{c}a para o teste cego nas $120$ sementes reais ($85{,}00\%$) delimita honestamente o limite de generaliza\c{c}\~{a}o fora da distribui\c{c}\~{a}o dos templates.
+    \item \textbf{Fase 1 --- Queda R\'{a}pida Inicial (\'{E}pocas 1 a 4):} A perda parte de patamar org\^{a}nico ($\mathcal{L}_{\text{treino}} = 0{,}4439$ e $\mathcal{L}_{\text{val}} = 0{,}4566$), reduzindo-se rapidamente \`{a} medida que a rede neural aprende os padr\~{o}es morfol\'{o}gicos e l\'{e}xicos de an\'{u}ncios reais de apostas;
+    \item \textbf{Fase 2 --- Converg\^{e}ncia Paralela (\'{E}pocas 5 a 12):} Ambas as curvas descem em paralelo, com a perda de valida\c{c}\~{a}o cruzando abaixo de $0{,}10$ na \'{e}poca 7 ($\mathcal{L}_{\text{val}} = 0{,}0935$), comprovando generaliza\c{c}\~{a}o efetiva para coment\'{a}rios reais nunca vistos;
+    \item \textbf{Fase 3 --- Estabiliza\c{c}\~{a}o sem Overfitting (\'{E}pocas 13 a 20):} A curva de valida\c{c}\~{a}o estabiliza de forma monot\^{o}nica sem inflex\~{a}o ascendente, fechando em $\mathcal{L}_{\text{val}} = 0{,}0615$ contra $\mathcal{L}_{\text{treino}} = 0{,}0147$ (\textit{gap} natural de $0{,}0468$). Essa din\^{a}mica confirma que o classificador leve na borda aprende representa\c{c}\~{o}es reais e n\~{a}o memoriza ru\'{i}do.
 \end{itemize}
 
 \subsection{Pegada Energ\'{e}tica e Preven\c{c}\~{a}o contra o Low Memory Killer}
