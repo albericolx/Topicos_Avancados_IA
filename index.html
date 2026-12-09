@@ -232,6 +232,18 @@
         </div>
     </details>
 
+    <!-- INSPETOR JSON DA ÚLTIMA ANÁLISE (DIVULGAÇÃO PROGRESSIVA PARA USUÁRIOS TÉCNICOS) -->
+    <details class="tech-box-collapse" id="json-inspector-box" style="margin-top:10px; border-color: rgba(99, 102, 241, 0.45);">
+        <summary>
+            <span style="color:#a5b4fc;">🧾 Ver JSON Analisado pela IA (Saída Estruturada Pydantic v2)</span>
+            <span style="font-size:11px; color:#94a3b8;">Expandir ▾</span>
+        </summary>
+        <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">
+            Objeto JSON exato gerado pelo motor de IA na última verificação realizada acima:
+        </p>
+        <div id="json-inspector-content" class="json-block" style="margin-top:8px;">// Realize qualquer teste acima para visualizar aqui o JSON estruturado emitido pela IA.</div>
+    </details>
+
     <!-- COMPARTILHAMENTO -->
     <div class="qr-section">
         <div style="font-size:12px; font-weight:700; color:#fff; margin-bottom:4px;">📲 Compartilhar Teste</div>
@@ -476,11 +488,21 @@
             document.getElementById('status-badge').innerText = msg;
         }
 
+        function atualizarPainelJSON(itens) {
+            const box = document.getElementById('json-inspector-content');
+            if (!box) return;
+            const payload = Array.isArray(itens)
+                ? itens.map(gerarVereditoJSON)
+                : gerarVereditoJSON(itens);
+            box.innerText = JSON.stringify(payload, null, 2);
+        }
+
         function auditarIndividual(id) {
             const item = BENCHMARK_CLAUSULAS.find(c => c.id === id);
             if (!item) return;
             document.getElementById('custom-text').value = item.texto;
             document.getElementById('results-container').innerHTML = renderCard(item, id);
+            atualizarPainelJSON(item);
             atualizarStatus(`Analisado em ${item.latencia} ms`);
             document.getElementById('results-container').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
@@ -491,6 +513,7 @@
             BENCHMARK_CLAUSULAS.forEach((item, i) => {
                 container.innerHTML += renderCard(item, i);
             });
+            atualizarPainelJSON(BENCHMARK_CLAUSULAS);
             atualizarStatus('5 cenários analisados');
             container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
@@ -569,6 +592,7 @@
             };
 
             document.getElementById('results-container').innerHTML = renderCard(customItem, 99);
+            atualizarPainelJSON(customItem);
             atualizarStatus(`Analisado em ${latencia} ms`);
             document.getElementById('results-container').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
