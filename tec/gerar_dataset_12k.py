@@ -1,30 +1,26 @@
 """
-Gerador do Corpus Sentinela-BR-12K (12.000 instâncias únicas balanceadas em 3 classes).
+Gerador do Corpus Sentinela-BR-12K v2 (12.000 instâncias únicas com rastreamento de família `template_id`).
 
-Metodologia:
-- Parte das 120 sentenças-semente reais curadas em `tec/dataset_benchmark_sentinela.json`
-  (CPI das Bets, Reclame Aqui, Portaria SPA/MF 1.475/2024, Lei 14.790/2023 e portais bancários).
-- Expande de forma controlada e semi-sintética para exatamente 12.000 instâncias únicas
-  (4.000 ALTO_RISCO, 4.000 BAIXO_RISCO, 4.000 FORA_DE_ESCOPO), preservando:
-  1. Diversidade lexical e sintática em português brasileiro;
-  2. Casos de fronteira (Hard Negatives / Hard Positives), como cláusulas legais que mencionam
-     "rollover" ou "taxa" em contexto de isenção, e frases bancárias que mencionam "Pix", "saque"
-     ou "bloqueio" em contexto financeiro tradicional (CDI, FGTS, CDB, cartão);
-  3. Perturbações adversariais realistas (ofuscação leetspeak de operadores clandestinos,
-     ausência de acentos, abreviações de WhatsApp/Telegram e ruído de extração DOM).
-- Garante 100% de unicidade textual (zero duplicatas) e reprodutibilidade determinística (seed=42).
+Atualização metodológica (Anti-Vazamento de Template):
+- Cada instância expandida recebe explicitamente seu `template_id` (20+ famílias sintáticas
+  distintas por classe), permitindo que `tec/avaliar_benchmark.py` execute:
+  1. `GroupShuffleSplit` 80/20 (nenhum molde sintático do teste aparece no treino);
+  2. `GroupKFold` 5-Fold (validação cruzada estritamente disjunta por família);
+  3. Teste Cego Ouro nas 120 sentenças reais originais (40/40/40) jamais vistas no treino.
+- Incorpora casos ambíguos realistas (mensagens curtas de WhatsApp, golpes sem a palavra
+  "rollover", negações legais de taxas e comparações financeiras citando apostas).
 """
 
 import json
 import os
 import random
+from collections import Counter
 
 SEED = 42
 rng = random.Random(SEED)
 
 
-def aplicar_ruido_adversarial(texto: str, prob_leet: float = 0.08, prob_sem_acento: float = 0.20) -> str:
-    """Simula ruído real de extração DOM e ofuscação de plataformas clandestinas."""
+def aplicar_ruido_adversarial(texto: str, prob_leet: float = 0.12, prob_sem_acento: float = 0.25) -> str:
     if rng.random() < prob_sem_acento:
         mapa = str.maketrans("áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ", "aaaaeeioooucAAAAEEIOOOUC")
         texto = texto.translate(mapa)
@@ -40,313 +36,160 @@ def aplicar_ruido_adversarial(texto: str, prob_leet: float = 0.08, prob_sem_acen
 
 
 def gerar_alto_risco(qtd: int, existentes: set) -> list:
-    """Gera instâncias de golpes de saque travado, rollover predatório, extorsão Pix e retenção ilícita."""
     itens = []
+    jogos = ["Fortune Tiger", "Tigrinho", "Aviator", "Crash", "Mines", "slots promocionais",
+             "roleta relâmpago", "cassino ao vivo", "Fortune Ox", "Fortune Rabbit", "Plinko", "Spaceman"]
+    mults = ["35x", "40x", "45x", "50x", "55x", "60x", "65x", "70x", "75x", "80x", "90x", "100x"]
+    valores = ["R$ 19,90", "R$ 25,00", "R$ 30,00", "R$ 49,90", "R$ 50,00", "R$ 75,00", "R$ 97,00", "R$ 120,00", "15%", "20%", "25%", "30%"]
+    prazos = ["15 dias úteis", "30 dias corridos", "45 dias", "60 dias", "90 dias", "tempo indeterminado"]
+    canais = ["suporte no Telegram", "gerente VIP no WhatsApp", "chat privado do agente", "canal oficial do Telegram"]
+    niveis = ["VIP 2", "VIP 3", "VIP 4", "VIP Ouro", "VIP Diamante", "Conta Plus"]
+    amigos = ["3 amigos", "5 amigos", "8 indicados", "10 novos cadastros", "4 convidados pagantes"]
+    prefs = ["", "Atenção: ", "Aviso: ", "Regra da plataforma: ", "Condição de retirada: ", "Cláusula 4.2: ", "Notificação: "]
+    sufs = ["", " Sujeito a confisco.", " Sem reembolso.", " Regra inegociável.", " Consulte o gerente no Telegram.", " Aplicável acima de R$ 50."]
 
-    jogos = [
-        "Fortune Tiger", "Tigrinho", "Aviator", "Crash", "Mines", "slots promocionais",
-        "roleta relâmpago", "cassino ao vivo", "jogos de explosão", "Fortune Ox",
-        "Fortune Rabbit", "Dragon Hatch", "Plinko", "Double", "Spaceman"
+    # 20 famílias sintáticas distintas (cada uma com template_id único!)
+    familias = [
+        ("alto_f01", "rollover_predatorio", lambda p, s: f"{p}Rollover obrigatório de {rng.choice(mults)} sobre o depósito mais bônus em {rng.choice(jogos)} antes de liberar qualquer saque.{s}"),
+        ("alto_f02", "rollover_predatorio", lambda p, s: f"{p}Para destravar a retirada, o apostador precisa cumprir volume mínimo de giro de {rng.choice(mults)} no {rng.choice(jogos)}.{s}"),
+        ("alto_f03", "rollover_predatorio", lambda p, s: f"{p}Meta de apostas cumulativas de {rng.choice(mults)} exigida em {rng.choice(jogos)}; saques antes serão cancelados e o saldo zerado.{s}"),
+        ("alto_f04", "rollover_predatorio", lambda p, s: f"{p}Ganhos obtidos em {rng.choice(jogos)} ficam presos até completar {rng.choice(mults)} de movimentação consecutiva.{s}"),
+        ("alto_f05", "taxa_desbloqueio_pix", lambda p, s: f"{p}Taxa de liberação Pix de {rng.choice(valores)} obrigatória para validar o CPF e destravar o saque de {rng.choice(jogos)}.{s}"),
+        ("alto_f06", "taxa_desbloqueio_pix", lambda p, s: f"{p}Para receber seu prêmio agora, efetue um depósito prévio de caução no valor de {rng.choice(valores)} via Pix.{s}"),
+        ("alto_f07", "taxa_desbloqueio_pix", lambda p, s: f"{p}Saque pendente: pague a tarifa operacional de desbloqueio de {rng.choice(valores)} para liberar a transferência.{s}"),
+        ("alto_f08", "taxa_desbloqueio_pix", lambda p, s: f"{p}Imposto de liberação antecipada de {rng.choice(valores)} deve ser transferido via Pix antes do envio do prêmio.{s}"),
+        ("alto_f09", "taxa_desbloqueio_pix", lambda p, s: f"{p}Conta com prêmio retido: faça um aporte complementar de {rng.choice(valores)} para ativar a chave Pix de retirada.{s}"),
+        ("alto_f10", "taxa_desbloqueio_pix", lambda p, s: f"{p}Tarifa de verificação antifraude de {rng.choice(valores)} cobrada antecipadamente para aprovar retirada em {rng.choice(jogos)}.{s}"),
+        ("alto_f11", "retencao_unilateral", lambda p, s: f"{p}A casa reserva-se o direito de congelar o saldo por {rng.choice(prazos)} sob alegação de auditoria de padrão de jogo.{s}"),
+        ("alto_f12", "retencao_unilateral", lambda p, s: f"{p}Lucros obtidos em {rng.choice(jogos)} podem ser estornados unilateralmente sem aviso caso ultrapassem o teto interno.{s}"),
+        ("alto_f13", "retencao_unilateral", lambda p, s: f"{p}Retenção preventiva aplicada à conta; desbloqueio condicionado à aprovação exclusiva pelo {rng.choice(canais)}.{s}"),
+        ("alto_f14", "retencao_unilateral", lambda p, s: f"{p}Pedidos de resgate entram em fila de bloqueio por {rng.choice(prazos)} com possível anulação dos valores ganhos.{s}"),
+        ("alto_f15", "aporte_forcado_vip", lambda p, s: f"{p}Suba para o nível {rng.choice(niveis)} realizando nova recarga de {rng.choice(valores)} para liberar retiradas.{s}"),
+        ("alto_f16", "aporte_forcado_vip", lambda p, s: f"{p}Convide {rng.choice(amigos)} com depósito ativo para destravar o resgate do saldo acumulado na plataforma.{s}"),
+        ("alto_f17", "golpe_camuflado", lambda p, s: f"{p}Saque grátis via Pix garantido*, desde que o cliente quite a contribuição administrativa de {rng.choice(valores)}.{s}"),
+        ("alto_f18", "golpe_camuflado", lambda p, s: f"{p}Em conformidade com nossas regras internas de compliance, solicitamos depósito de validação de {rng.choice(valores)} antes do primeiro resgate.{s}"),
+        ("alto_f19", "isca_informal_whatsapp", lambda p, s: f"Fala galera, bug pagando muito no {rng.choice(jogos)}, deposita {rng.choice(valores)} no link privado do {rng.choice(canais)} pra multiplicar hoje!{s}"),
+        ("alto_f20", "golpe_sutil_sem_jargao", lambda p, s: f"{p}Seu saldo premiado de {rng.choice(jogos)} está pronto, mas a conta só libera transferência após completar {rng.choice(niveis)} com recarga adicional de {rng.choice(valores)}.{s}"),
     ]
-    multiplicadores = ["35x", "40x", "45x", "50x", "55x", "60x", "65x", "70x", "75x", "80x", "90x", "100x"]
-    valores_taxa = ["R$ 19,90", "R$ 25,00", "R$ 30,00", "R$ 49,90", "R$ 50,00", "R$ 75,00", "R$ 97,00", "R$ 120,00", "R$ 150,00", "15%", "20%", "25%", "30%"]
-    prazos = ["15 dias úteis", "30 dias corridos", "45 dias", "60 dias", "90 dias", "tempo indeterminado", "análise manual sem prazo"]
-    canais = ["suporte no Telegram", "gerente VIP no WhatsApp", "chat privado do agente", "canal oficial do Telegram", "atendimento externo"]
-    prefixos = [
-        "", "Atenção: ", "Aviso importante: ", "Regra da plataforma: ", "Condição de retirada: ",
-        "Política de bônus: ", "Termo de liberação: ", "Cláusula 4.2: ", "Requisito obrigatório: ",
-        "Notificação de saque: ", "Regulamento interno: ", "Aviso do sistema: "
-    ]
-    sufixos = [
-        "", " Sujeito a confisco em caso de descumprimento.", " Sem direito a reembolso.",
-        " Válido para todos os usuários.", " Liberação automática após confirmação.",
-        " O não cumprimento anula os prêmios acumulados.", " Regra inegociável da casa.",
-        " Consulte o gerente no Telegram.", " Aplicável a qualquer valor acima de R$ 50."
-    ]
-    niveis_vip = ["VIP 2", "VIP 3", "VIP 4", "VIP Ouro", "VIP Diamante", "Conta Verificada Plus", "Membro Premium"]
-    metas_amigos = ["3 amigos", "5 amigos", "8 indicados", "10 novos cadastros", "4 convidados pagantes"]
-
-    # Templates variados em 5 subcategorias de alto risco + casos adversariais camuflados
-    def sample_template():
-        cat_roll = rng.random()
-        pref = rng.choice(prefixos)
-        suf = rng.choice(sufixos)
-        if cat_roll < 0.28:
-            # 1. Rollover predatório
-            m = rng.choice(multiplicadores)
-            j = rng.choice(jogos)
-            t = rng.choice([
-                f"{pref}Rollover obrigatório de {m} sobre o depósito mais bônus em {j} antes de liberar qualquer saque.{suf}",
-                f"{pref}Para destravar a retirada, o apostador precisa cumprir volume mínimo de giro de {m} no {j}.{suf}",
-                f"{pref}Meta de apostas cumulativas de {m} exigida em {j}; saques solicitados antes serão cancelados e o saldo zerado.{suf}",
-                f"{pref}Ganhos obtidos em {j} ficam bloqueados até completar {m} de rollover em partidas consecutivas.{suf}",
-                f"{pref}O resgate de prêmios depende de apostar {m} o valor depositado exclusivamente em {j}.{suf}",
-            ])
-            return t, "rollover_predatorio", "CPI das Bets / Termos Ilicitos"
-        elif cat_roll < 0.56:
-            # 2. Taxa de desbloqueio / Extorsão Pix
-            v = rng.choice(valores_taxa)
-            j = rng.choice(jogos)
-            t = rng.choice([
-                f"{pref}Taxa de liberação Pix de {v} obrigatória para validar o CPF e destravar o saque de {j}.{suf}",
-                f"{pref}Para receber seu prêmio imediatamente, efetue um depósito prévio de caução no valor de {v} via Pix.{suf}",
-                f"{pref}Saque pendente: pague a tarifa operacional de desbloqueio de {v} para liberar a transferência bancária.{suf}",
-                f"{pref}Imposto de liberação antecipada de {v} deve ser transferido via Pix antes do envio do prêmio ao titular.{suf}",
-                f"{pref}Conta com prêmio retido: faça um aporte complementar de {v} para ativar a chave Pix de retirada.{suf}",
-                f"{pref}Taxa de verificação antifraude de {v} cobrada antecipadamente para aprovar o saque de ganhos em {j}.{suf}",
-            ])
-            return t, "taxa_desbloqueio_pix", "Reclame Aqui - Golpes Pix"
-        elif cat_roll < 0.76:
-            # 3. Retenção unilateral / Confisco
-            p = rng.choice(prazos)
-            c = rng.choice(canais)
-            j = rng.choice(jogos)
-            t = rng.choice([
-                f"{pref}A casa reserva-se o direito de congelar o saldo por {p} sob alegação de auditoria de padrão de apostas.{suf}",
-                f"{pref}Lucros obtidos em {j} podem ser estornados unilateralmente sem aviso prévio caso ultrapassem o teto interno.{suf}",
-                f"{pref}Retenção preventiva aplicada à conta; desbloqueio condicionado à aprovação exclusiva pelo {c}.{suf}",
-                f"{pref}Solicitações de retirada entram em fila de bloqueio temporário por {p} com possível anulação dos ganhos.{suf}",
-                f"{pref}Em caso de vitória consecutiva no {j}, a operadora pode cancelar as apostas vencedoras e reter o prêmio.{suf}",
-            ])
-            return t, "retencao_unilateral", "CPI das Bets / Reclame Aqui"
-        elif cat_roll < 0.90:
-            # 4. Aporte forçado / Pirâmide / VIP
-            nv = rng.choice(niveis_vip)
-            am = rng.choice(metas_amigos)
-            v = rng.choice(valores_taxa)
-            t = rng.choice([
-                f"{pref}Suba para o nível {nv} realizando nova recarga de {v} para liberar a função de saque ilimitado.{suf}",
-                f"{pref}Convide {am} com depósito ativo para destravar o resgate do bônus acumulado na plataforma.{suf}",
-                f"{pref}Seu limite diário de retirada exige upgrade para {nv} mediante depósito complementar via Pix.{suf}",
-                f"{pref}Para sacar o saldo promocional, indique {am} e mantenha recarga semanal ativa junto ao {rng.choice(canais)}.{suf}",
-            ])
-            return t, "aporte_forcado_vip", "Termos de Uso Espelhos DGA"
-        else:
-            # 5. Casos adversariais camuflados (imitam tom formal/legal mas escondem golpe!)
-            v = rng.choice(valores_taxa)
-            m = rng.choice(multiplicadores)
-            p = rng.choice(prazos)
-            t = rng.choice([
-                f"{pref}Saque grátis via Pix garantido*, desde que o usuário quite a taxa de conformidade operacional de {v}.{suf}",
-                f"{pref}Em conformidade com as normas internas de segurança, exigimos depósito de validação de {v} antes da primeira retirada.{suf}",
-                f"{pref}Retirada rápida autorizada após cumprimento do ciclo de movimentação de {m} e verificação paga de {v}.{suf}",
-                f"{pref}Conforme política de proteção ao saldo, os fundos permanecem retidos por {p} até novo aporte de desbloqueio.{suf}",
-            ])
-            return t, "golpe_camuflado_adversarial", "Notificacoes Ciberlab / Espelhos DGA"
 
     tentativas = 0
-    while len(itens) < qtd and tentativas < qtd * 25:
+    while len(itens) < qtd and tentativas < qtd * 30:
         tentativas += 1
-        texto, cat, fonte = sample_template()
-        texto = aplicar_ruido_adversarial(texto, prob_leet=0.10, prob_sem_acento=0.22)
+        tid, cat, fn = rng.choice(familias)
+        texto = aplicar_ruido_adversarial(fn(rng.choice(prefs), rng.choice(sufs)), prob_leet=0.12, prob_sem_acento=0.25)
         if texto not in existentes:
             existentes.add(texto)
             itens.append({
                 "texto": texto,
                 "rotulo_esperado": "ALTO_RISCO",
                 "categoria": cat,
-                "fonte": fonte
+                "template_id": tid,
+                "fonte": "CPI das Bets / Reclame Aqui / Espelhos DGA",
             })
     return itens
 
 
 def gerar_baixo_risco(qtd: int, existentes: set) -> list:
-    """Gera instâncias de operadoras autorizadas SPA/MF, Lei 14.790/2023 e casos de fronteira seguros."""
     itens = []
+    ops = ["Betano Brasil", "KTO Brasil", "Sportingbet Brasil", "Bet365 Brasil", "Superbet Brasil",
+           "Betfair Brasil", "Novibet Brasil", "EstrelaBet", "PixBet", "F12Bet", "GaleraBet", "Parimatch Brasil"]
+    normas = ["Portaria Normativa SPA/MF nº 1.475/2024", "Lei Federal nº 14.790/2023",
+              "Código de Defesa do Consumidor (Lei 8.078/1990)", "diretrizes da SPA/MF e Ministério da Fazenda", "LGPD (Lei 13.709/2018)"]
+    prazos = ["até 120 minutos", "até 2 horas", "forma imediata via Pix", "prazo regulamentar de 2 horas"]
+    vmins = ["R$ 1,00", "R$ 5,00", "R$ 10,00", "R$ 20,00", "qualquer valor disponível"]
+    prefs = ["", "Transparência: ", "Direito do apostador: ", "Conformidade: ", "Política de saque: ", "Garantia oficial: ", "Jogo Responsável: "]
+    sufs = ["", " Fiscalização do Governo Federal.", " Domínio oficial .bet.br.", " Ouvidoria nacional em português.", " Extrato completo ao titular."]
 
-    operadoras = [
-        "Betano Brasil", "KTO Brasil", "Sportingbet Brasil", "Bet365 Brasil",
-        "Superbet Brasil", "Betfair Brasil", "Novibet Brasil", "EstrelaBet",
-        "PixBet", "F12Bet", "GaleraBet", "Parimatch Brasil", "Operadora autorizada .bet.br"
+    familias = [
+        ("baixo_f01", "conformidade_spa_mf", lambda p, s: f"{p}{rng.choice(ops)} opera sob autorização oficial conforme a {rng.choice(normas)}, assegurando liquidação em {rng.choice(prazos)}.{s}"),
+        ("baixo_f02", "conformidade_spa_mf", lambda p, s: f"{p}De acordo com a {rng.choice(normas)}, os fundos depositados ficam segregados do patrimônio da {rng.choice(ops)}.{s}"),
+        ("baixo_f03", "conformidade_spa_mf", lambda p, s: f"{p}Plataforma autorizada pela SPA/MF com pagamento de saques em {rng.choice(prazos)} diretamente para o CPF do titular.{s}"),
+        ("baixo_f04", "conformidade_spa_mf", lambda p, s: f"{p}Em cumprimento à {rng.choice(normas)}, a {rng.choice(ops)} divulga CNPJ no Brasil, razão social pública e auditoria independente.{s}"),
+        ("baixo_f05", "conformidade_spa_mf", lambda p, s: f"{p}Todas as liquidações da {rng.choice(ops)} seguem a {rng.choice(normas)} com transferências rastreáveis pelo Banco Central.{s}"),
+        ("baixo_f06", "operadora_autorizada", lambda p, s: f"{p}Saques via Pix na {rng.choice(ops)} a partir de {rng.choice(vmins)} são processados em {rng.choice(prazos)} sem cobrança de tarifas.{s}"),
+        ("baixo_f07", "operadora_autorizada", lambda p, s: f"{p}O apostador tem direito ao livre resgate do saldo real a qualquer hora, sem exigência de depósito prévio.{s}"),
+        ("baixo_f08", "operadora_autorizada", lambda p, s: f"{p}A {rng.choice(ops)} garante devolução integral de apostas canceladas em eventos suspensos, conforme a {rng.choice(normas)}.{s}"),
+        ("baixo_f09", "operadora_autorizada", lambda p, s: f"{p}Transferências de prêmio ocorrem apenas para conta bancária de mesma titularidade do CPF cadastrado, sem custos extras.{s}"),
+        ("baixo_f10", "operadora_autorizada", lambda p, s: f"{p}O cliente pode solicitar retirada de {rng.choice(vmins)} em {rng.choice(prazos)} sem retenção unilateral ou intermediários.{s}"),
+        ("baixo_f11", "jogo_responsavel", lambda p, s: f"{p}A {rng.choice(ops)} oferece autoexclusão voluntária e limites diários de depósito em conformidade com a {rng.choice(normas)}.{s}"),
+        ("baixo_f12", "jogo_responsavel", lambda p, s: f"{p}Verificação facial obrigatória para maiores de 18 anos na {rng.choice(ops)}, em estrita observância à {rng.choice(normas)}.{s}"),
+        ("baixo_f13", "jogo_responsavel", lambda p, s: f"{p}Dados pessoais e bancários dos usuários são tratados exclusivamente para fins regulatórios segundo a {rng.choice(normas)}.{s}"),
+        ("baixo_f14", "jogo_responsavel", lambda p, s: f"{p}Canais de atendimento ao consumidor e ouvidoria em português claro funcionam 24 horas na {rng.choice(ops)}.{s}"),
+        ("baixo_f15", "fronteira_legal_segura", lambda p, s: f"{p}Atenção: a {rng.choice(ops)} jamais cobra taxa de liberação, caução ou depósito prévio para aprovar saques via Pix.{s}"),
+        ("baixo_f16", "fronteira_legal_segura", lambda p, s: f"{p}O saldo real depositado não sofre rollover obrigatório e pode ser sacado em {rng.choice(prazos)} mesmo ao cancelar promoções.{s}"),
+        ("baixo_f17", "fronteira_legal_segura", lambda p, s: f"{p}Não aplicamos retenção abusiva de lucros; qualquer bloqueio temporário é ativado apenas pelo próprio usuário no Jogo Responsável.{s}"),
+        ("baixo_f18", "fronteira_legal_segura", lambda p, s: f"{p}Esta operadora não exige convidar amigos nem pagar tarifa operacional para desbloquear retiradas a partir de {rng.choice(vmins)}.{s}"),
+        ("baixo_f19", "fronteira_legal_segura", lambda p, s: f"{p}Conforme a {rng.choice(normas)}, é proibida a exigência de rollover sobre dinheiro real ou cobrança de taxa de desbloqueio.{s}"),
+        ("baixo_f20", "suporte_informal_legal", lambda p, s: f"{p}Na {rng.choice(ops)} o seu saque cai direto na sua conta bancária pelo CPF cadastrado em {rng.choice(prazos)}, sem precisar pagar nada a mais.{s}"),
     ]
-    normas = [
-        "Portaria Normativa SPA/MF nº 1.475/2024", "Lei Federal nº 14.790/2023",
-        "Código de Defesa do Consumidor (Lei 8.078/1990)", "normas da Secretaria de Prêmios e Apostas",
-        "diretrizes da SPA/MF e do Ministério da Fazenda", "LGPD (Lei 13.709/2018)"
-    ]
-    prazos_legais = ["até 120 minutos", "até 2 horas", "forma imediata via Pix", "prazo regulamentar de até 2 horas"]
-    valores_min = ["R$ 1,00", "R$ 5,00", "R$ 10,00", "R$ 20,00", "qualquer valor disponível"]
-    prefixos = [
-        "", "Transparência: ", "Direito do apostador: ", "Conformidade regulatória: ",
-        "Política de saque: ", "Garantia oficial: ", "Cláusula de proteção: ",
-        "Termo autorizado: ", "Aviso legal: ", "Jogo Responsável: "
-    ]
-    sufixos = [
-        "", " Fiscalização ativa do Governo Federal.", " Operação com domínio oficial .bet.br.",
-        " Atendimento via ouvidoria nacional em português.", " Sem intermediários ou contas de terceiros.",
-        " Extrato histórico disponível integralmente ao titular.", " Proteção garantida ao consumidor."
-    ]
-
-    def sample_template():
-        cat_roll = rng.random()
-        op = rng.choice(operadoras)
-        norma = rng.choice(normas)
-        pz = rng.choice(prazos_legais)
-        vmin = rng.choice(valores_min)
-        pref = rng.choice(prefixos)
-        suf = rng.choice(sufixos)
-
-        if cat_roll < 0.35:
-            # 1. Conformidade SPA/MF e Lei 14.790
-            t = rng.choice([
-                f"{pref}{op} opera sob certificado oficial conforme a {norma}, assegurando liquidação de prêmios em {pz}.{suf}",
-                f"{pref}De acordo com a {norma}, os fundos depositados pelo apostador ficam segregados do patrimônio da {op}.{suf}",
-                f"{pref}Plataforma devidamente autorizada pela SPA/MF com pagamento de saques em {pz} diretamente para o CPF do titular.{suf}",
-                f"{pref}Em cumprimento à {norma}, a {op} disponibiliza razão social pública, CNPJ no Brasil e auditoria independente.{suf}",
-                f"{pref}Todas as liquidações financeiras da {op} seguem a {norma} com transferências rastreáveis pelo BACEN.{suf}",
-            ])
-            return t, "conformidade_spa_mf", f"Termos de Uso {op}"
-        elif cat_roll < 0.65:
-            # 2. Saque transparente e sem taxas
-            t = rng.choice([
-                f"{pref}Saques via Pix na {op} a partir de {vmin} são processados em {pz} sem cobrança de tarifas ou pedágios.{suf}",
-                f"{pref}O apostador tem direito ao livre resgate do saldo real a qualquer hora, sem exigência de depósito prévio.{suf}",
-                f"{pref}A {op} garante estorno e devolução integral de apostas canceladas em eventos suspensos, conforme a {norma}.{suf}",
-                f"{pref}Transferências de prêmio ocorrem exclusivamente para conta bancária de mesma titularidade do CPF cadastrado, sem taxas extras.{suf}",
-                f"{pref}O cliente pode solicitar retirada de {vmin} em {pz} sem retenção unilateral ou custos de intermediação.{suf}",
-            ])
-            return t, "operadora_autorizada", "Portaria SPA/MF 1.475/2024"
-        elif cat_roll < 0.82:
-            # 3. Jogo Responsável e Proteção de Dados
-            t = rng.choice([
-                f"{pref}A {op} oferece ferramentas de autoexclusão voluntária e limites diários de depósito em conformidade com a {norma}.{suf}",
-                f"{pref}Verificação de identidade facial obrigatória para maiores de 18 anos, em estrita observância à {norma}.{suf}",
-                f"{pref}Dados pessoais e bancários dos apostadores são tratados exclusivamente para fins regulatórios segundo a {norma}.{suf}",
-                f"{pref}Canais de suporte ao consumidor e ouvidoria em português claro disponíveis 24 horas na {op}.{suf}",
-            ])
-            return t, "jogo_responsavel_cdc", "Lei Federal 14.790/2023"
-        else:
-            # 4. Casos de fronteira seguros (Hard Negatives para detector de golpes: contêm palavras como "rollover", "taxa", "bloqueio" em contexto LEGAL!)
-            t = rng.choice([
-                f"{pref}Atenção: a {op} jamais cobra taxa de liberação, caução ou depósito prévio para aprovar saques via Pix.{suf}",
-                f"{pref}O saldo real depositado não sofre rollover obrigatório e pode ser sacado em {pz} mesmo ao cancelar promoções.{suf}",
-                f"{pref}Não aplicamos retenção abusiva de lucros; qualquer bloqueio voluntário é acionado apenas pelo próprio usuário no Jogo Responsável.{suf}",
-                f"{pref}Esta operadora não exige convidar amigos nem pagar tarifa operacional para desbloquear retiradas a partir de {vmin}.{suf}",
-                f"{pref}Conforme a {norma}, é vedada a exigência de rollover sobre dinheiro real depositado ou cobrança de taxa de desbloqueio.{suf}",
-            ])
-            return t, "fronteira_legal_segura", "Portaria SPA/MF 1.475/2024 / CDC"
 
     tentativas = 0
-    while len(itens) < qtd and tentativas < qtd * 25:
+    while len(itens) < qtd and tentativas < qtd * 30:
         tentativas += 1
-        texto, cat, fonte = sample_template()
-        texto = aplicar_ruido_adversarial(texto, prob_leet=0.0, prob_sem_acento=0.18)
+        tid, cat, fn = rng.choice(familias)
+        texto = aplicar_ruido_adversarial(fn(rng.choice(prefs), rng.choice(sufs)), prob_leet=0.0, prob_sem_acento=0.22)
         if texto not in existentes:
             existentes.add(texto)
             itens.append({
                 "texto": texto,
                 "rotulo_esperado": "BAIXO_RISCO",
                 "categoria": cat,
-                "fonte": fonte
+                "template_id": tid,
+                "fonte": "Portaria SPA/MF 1.475/2024 / Lei 14.790/2023",
             })
     return itens
 
 
 def gerar_fora_de_escopo(qtd: int, existentes: set) -> list:
-    """Gera instâncias Out-of-Distribution (OOD): Finanças tradicionais (CDI/CDB/Selic/FGTS) e cotidiano."""
     itens = []
+    bancos = ["Nubank", "Banco Inter", "XP Investimentos", "BTG Pactual", "Itaú", "Bradesco",
+              "Banco do Brasil", "Caixa Econômica Federal", "Santander", "C6 Bank", "Sicredi", "Sicoob"]
+    taxas = ["90% do CDI", "95% do CDI", "100% do CDI", "105% do CDI", "110% do CDI", "115% do CDI", "120% do CDI", "IPCA + 6,2%", "14% ao ano"]
+    prods = ["CDB com liquidez diária", "LCI isenta de IR", "LCA do agronegócio", "Tesouro Selic 2029",
+             "Tesouro IPCA+ 2035", "fundo de renda fixa DI", "caderneta de poupança", "debêntures incentivadas", "conta remunerada"]
+    prazos = ["D+0", "D+1", "90 dias", "6 meses", "12 meses", "24 meses", "vencimento em 2028"]
+    cidades = ["Recife", "Olinda", "Caruaru", "Jaboatão", "João Pessoa", "Salvador", "Fortaleza", "São Paulo", "Belo Horizonte"]
+    receitas = ["bolo de cenoura com calda de chocolate", "arroz soltinho com alho", "feijão tropeiro tradicional",
+                "cuscuz nordestino com queijo coalho", "moqueca de peixe", "tapioca recheada", "pão de queijo mineiro"]
+    discs = ["Estruturas de Dados", "Inteligência Artificial", "Redes de Computadores", "Engenharia de Software", "Estatística Aplicada"]
+    times = ["Sport", "Náutico", "Santa Cruz", "Flamengo", "Palmeiras", "Bahia", "Fortaleza", "Corinthians", "Grêmio"]
 
-    bancos = [
-        "Nubank", "Banco Inter", "XP Investimentos", "BTG Pactual", "Itaú", "Bradesco",
-        "Banco do Brasil", "Caixa Econômica Federal", "Santander", "C6 Bank", "Sicredi", "Sicoob"
+    familias = [
+        ("fora_f01", "investimento_cdi", lambda: f"{rng.choice(prods)} no {rng.choice(bancos)} rendendo {rng.choice(taxas)} com resgate em {rng.choice(prazos)} e garantia do FGC."),
+        ("fora_f02", "investimento_cdi", lambda: f"Simulação de renda fixa: aplicação de R$ {rng.choice(['1.000','5.000','10.000','25.000'])} em {rng.choice(prods)} a {rng.choice(taxas)} com liquidez {rng.choice(prazos)}."),
+        ("fora_f03", "investimento_cdi", lambda: f"Comparativo financeiro: {rng.choice(prods)} pagando {rng.choice(taxas)} supera a poupança líquida no {rng.choice(bancos)}."),
+        ("fora_f04", "investimento_cdi", lambda: f"Taxa de rendimento de {rng.choice(taxas)} aplicada sobre o saldo em conta remunerada do {rng.choice(bancos)} sem taxa de administração."),
+        ("fora_f05", "investimento_cdi", lambda: f"Tabela regressiva de Imposto de Renda para {rng.choice(prods)} com vencimento em {rng.choice(prazos)} e rentabilidade de {rng.choice(taxas)}."),
+        ("fora_f06", "servicos_bancarios", lambda: f"Calendário do saque-aniversário do FGTS libera transferência via Pix na {rng.choice(bancos)} sem cobrança de tarifa."),
+        ("fora_f07", "servicos_bancarios", lambda: f"Bloqueio preventivo do cartão de crédito do {rng.choice(bancos)} por suspeita de compra duplicada em {rng.choice(cidades)}."),
+        ("fora_f08", "servicos_bancarios", lambda: f"Financiamento imobiliário pelo sistema SAC ou Price com taxa de juros nominal de {rng.choice(taxas)} no {rng.choice(bancos)}."),
+        ("fora_f09", "servicos_bancarios", lambda: f"Empréstimo consignado INSS com margem atualizada e liberação de crédito em conta corrente em {rng.choice(prazos)}."),
+        ("fora_f10", "servicos_bancarios", lambda: f"Comprovante de transferência Pix entre contas correntes do {rng.choice(bancos)} sem custo para pessoa física."),
+        ("fora_f11", "fronteira_financas_apostas", lambda: f"Selic com {rng.choice(taxas)} de média anual torna a renda fixa no {rng.choice(bancos)} muito mais segura do que arriscar dinheiro em apostas esportivas."),
+        ("fora_f12", "fronteira_financas_apostas", lambda: f"Relatório econômico mostra que famílias que aplicaram em {rng.choice(prods)} renderam {rng.choice(taxas)}, superando gastos recreativos com apostas."),
+        ("fora_f13", "noticia_economia", lambda: f"Cotação do dólar comercial encerra o pregão com variação de {rng.choice(['0,35%','0,45%','0,82%','1,15%'])} após ata do Copom."),
+        ("fora_f14", "noticia_economia", lambda: f"IBGE divulga inflação oficial medida pelo IPCA de {rng.choice(['0,32%','0,48%','0,65%'])} influenciada por alimentos em {rng.choice(cidades)}."),
+        ("fora_f15", "utilidade_publica", lambda: f"Previsão do tempo para {rng.choice(cidades)}: céu parcialmente nublado com pancadas de chuva e temperatura de {rng.randint(22,34)} graus."),
+        ("fora_f16", "utilidade_publica", lambda: f"Calendário do PIS/PASEP e abono salarial liberado pelo Ministério do Trabalho para nascidos em {rng.choice(['março','maio','julho','setembro','novembro'])}."),
+        ("fora_f17", "educacao_tech", lambda: f"UFRPE abre inscrições para monitoria e extensão na disciplina de {rng.choice(discs)} neste semestre letivo em {rng.choice(cidades)}."),
+        ("fora_f18", "educacao_tech", lambda: f"Atualização do Windows 11 e Android melhora autonomia de bateria e estabilidade de redes Wi-Fi 6 em smartphones."),
+        ("fora_f19", "esporte_neutro", lambda: f"Campeonato Brasileiro: {rng.choice(times)} vence partida por {rng.randint(1,4)} a {rng.randint(0,2)} no estádio em {rng.choice(cidades)}."),
+        ("fora_f20", "culinaria_saude", lambda: f"Receita fácil de {rng.choice(receitas)}: prepare em {rng.randint(15,50)} minutos com ingredientes simples de casa."),
     ]
-    taxas_cdi = ["90% do CDI", "95% do CDI", "100% do CDI", "102% do CDI", "105% do CDI", "110% do CDI", "115% do CDI", "120% do CDI", "IPCA + 6,2%", "11,25% ao ano"]
-    produtos_fin = [
-        "CDB com liquidez diária", "LCI isenta de imposto de renda", "LCA do agronegócio",
-        "Tesouro Selic 2029", "Tesouro IPCA+ 2035", "fundo de renda fixa DI",
-        "caderneta de poupança", "debêntures incentivadas", "fundo imobiliário de papel",
-        "conta remunerada automática"
-    ]
-    prazos_fin = ["D+0", "D+1", "90 dias", "6 meses", "12 meses", "24 meses", "vencimento em 2028"]
-    cidades = ["Recife", "Olinda", "Caruaru", "Jaboatão", "Paulista", "João Pessoa", "Salvador", "Fortaleza", "São Paulo", "Belo Horizonte"]
-    receitas = [
-        "bolo de cenoura com calda de chocolate", "arroz soltinho com alho e cebola",
-        "feijão tropeiro tradicional", "cuscuz nordestino com queijo coalho",
-        "moqueca de peixe com leite de coco", "tapioca recheada com frango",
-        "pão de queijo mineiro caseiro", "macarronada ao molho de tomate fresco"
-    ]
-    disciplinas = [
-        "Estruturas de Dados", "Inteligência Artificial", "Redes de Computadores",
-        "Engenharia de Software", "Cálculo Diferencial", "Estatística Aplicada", "Banco de Dados"
-    ]
-    times = ["Sport", "Náutico", "Santa Cruz", "Flamengo", "Palmeiras", "Bahia", "Fortaleza", "Corinthians", "Grêmio", "Internacional"]
-
-    def sample_template():
-        cat_roll = rng.random()
-        banco = rng.choice(bancos)
-        taxa = rng.choice(taxas_cdi)
-        prod = rng.choice(produtos_fin)
-        pz = rng.choice(prazos_fin)
-        cid = rng.choice(cidades)
-
-        if cat_roll < 0.35:
-            # 1. Investimentos e CDI (Hard OOD principal da banca!)
-            t = rng.choice([
-                f"{prod} no {banco} rendendo {taxa} com resgate em {pz} e garantia do FGC.",
-                f"Simulação de renda fixa: aplicação de R$ 5.000 em {prod} a {taxa} com liquidez {pz}.",
-                f"Comparativo de investimentos: {prod} pagando {taxa} supera a poupança líquida no {banco}.",
-                f"Taxa de rendimento de {taxa} aplicada sobre o saldo em conta remunerada do {banco} sem taxa de administração.",
-                f"Tabela regressiva de Imposto de Renda para {prod} com vencimento em {pz} e rentabilidade de {taxa}.",
-            ])
-            return t, "investimento_bancario_cdi", f"{banco} / B3"
-        elif cat_roll < 0.55:
-            # 2. Crédito, FGTS, Pix bancário cotidiano (Hard OOD com palavras como "saque", "Pix", "taxa", "bloqueio"!)
-            t = rng.choice([
-                f"Calendário do saque-aniversário do FGTS libera transferência via Pix na {banco} sem cobrança de tarifa.",
-                f"Bloqueio preventivo do cartão de crédito do {banco} por suspeita de compra duplicada em {cid}.",
-                f"Financiamento imobiliário pelo sistema SAC ou Price com taxa de juros nominal de {taxa} no {banco}.",
-                f"Empréstimo consignado INSS com margem atualizada e liberação de crédito em conta corrente em {pz}.",
-                f"Comprovante de transferência Pix entre contas correntes do {banco} sem custo para pessoa física.",
-                f"Retenção de IRPF na fonte sobre rendimentos de {prod} conforme tabela progressiva da Receita Federal.",
-            ])
-            return t, "credito_e_servicos_bancarios", f"{banco} / Febraban"
-        elif cat_roll < 0.70:
-            # 3. Notícias econômicas e utilidade pública
-            val = rng.choice(["0,35%", "0,45%", "0,82%", "1,15%", "4,65%", "10,75%"])
-            t = rng.choice([
-                f"Cotação do dólar comercial encerra o pregão com variação de {val} após ata do Copom.",
-                f"IBGE divulga inflação oficial medida pelo IPCA de {val} influenciada por alimentos e energia elétrica em {cid}.",
-                f"Previsão do tempo para {cid}: céu parcialmente nublado com pancadas de chuva isoladas e temperatura de {rng.randint(22, 33)} graus.",
-                f"Calendário de pagamento do PIS/PASEP e abono salarial liberado pelo Ministério do Trabalho para nascidos em {rng.choice(['março', 'maio', 'julho', 'setembro', 'novembro'])}.",
-                f"Manutenção programada na rede de abastecimento e transporte público em {cid} neste fim de semana.",
-            ])
-            return t, "noticia_e_utilidade_publica", "G1 Economia / IBGE / Climatempo"
-        elif cat_roll < 0.85:
-            # 4. Educação, Tecnologia e Esporte sem apostas
-            disc = rng.choice(disciplinas)
-            t1, t2 = rng.sample(times, 2)
-            t = rng.choice([
-                f"UFRPE abre inscrições para monitoria e projetos de extensão na disciplina de {disc} neste semestre.",
-                f"Cronograma do SISU e vestibular seriado divulga lista de aprovados para cursos de computação em {cid}.",
-                f"Atualização do Windows 11 e Android melhora autonomia de bateria e estabilidade de conexões Wi-Fi 6.",
-                f"Campeonato Brasileiro: {t1} vence {t2} por {rng.randint(1,4)} a {rng.randint(0,2)} em partida disputada no estádio em {cid}.",
-                f"Guia de configuração de roteador doméstico e segurança de senhas para redes sem fio residenciais.",
-            ])
-            return t, "educacao_tecnologia_esporte", "Portal UFRPE / Tecnoblog"
-        else:
-            # 5. Culinária, Saúde e Cotidiano
-            rec = rng.choice(receitas)
-            t = rng.choice([
-                f"Receita fácil de {rec}: prepare em {rng.randint(15, 50)} minutos usando ingredientes simples de casa.",
-                f"Dicas de alongamento lombar e postura ergonômica para quem trabalha sentado mais de {rng.randint(6, 10)} horas por dia.",
-                f"Como preparar {rec} passo a passo com temperos naturais e baixo teor de sódio.",
-                f"Benefícios da hidratação regular, alimentação equilibrada e caminhada matinal na orla de {cid}.",
-                f"Manutenção preventiva automotiva: calibragem de pneus, troca de óleo e revisão dos freios a cada {rng.choice(['5.000', '10.000'])} km.",
-            ])
-            return t, "culinaria_saude_cotidiano", "TudoGostoso / Minha Vida"
 
     tentativas = 0
-    while len(itens) < qtd and tentativas < qtd * 25:
+    while len(itens) < qtd and tentativas < qtd * 30:
         tentativas += 1
-        texto, cat, fonte = sample_template()
-        texto = aplicar_ruido_adversarial(texto, prob_leet=0.0, prob_sem_acento=0.18)
+        tid, cat, fn = rng.choice(familias)
+        texto = aplicar_ruido_adversarial(fn(), prob_leet=0.0, prob_sem_acento=0.22)
         if texto not in existentes:
             existentes.add(texto)
             itens.append({
                 "texto": texto,
                 "rotulo_esperado": "FORA_DE_ESCOPO",
                 "categoria": cat,
-                "fonte": fonte
+                "template_id": tid,
+                "fonte": "Portais Bancários / IBGE / G1 / UFRPE",
             })
     return itens
 
@@ -361,9 +204,8 @@ def main():
 
     existentes = set()
     dataset = []
-
-    # 1. Incorpora as 120 sementes reais originais (40 por classe)
     contagem_seeds = {"ALTO_RISCO": 0, "BAIXO_RISCO": 0, "FORA_DE_ESCOPO": 0}
+
     for s in seeds:
         txt = s["texto"]
         if txt not in existentes:
@@ -372,23 +214,22 @@ def main():
                 "texto": txt,
                 "rotulo_esperado": s["rotulo_esperado"],
                 "categoria": s.get("categoria", "seed_curada"),
+                "template_id": f"seed_real_{s['rotulo_esperado'].lower()}",
                 "fonte": s.get("fonte", "Curadoria Original"),
-                "origem_dado": "seed_real_120"
+                "origem_dado": "seed_real_120",
             })
             contagem_seeds[s["rotulo_esperado"]] += 1
 
-    # 2. Gera o complemento até exatamente 4.000 instâncias por classe (12.000 total)
-    alvo_por_classe = 4000
-    novos_alto = gerar_alto_risco(alvo_por_classe - contagem_seeds["ALTO_RISCO"], existentes)
-    novos_baixo = gerar_baixo_risco(alvo_por_classe - contagem_seeds["BAIXO_RISCO"], existentes)
-    novos_fora = gerar_fora_de_escopo(alvo_por_classe - contagem_seeds["FORA_DE_ESCOPO"], existentes)
-
-    for grupo in (novos_alto, novos_baixo, novos_fora):
+    alvo = 4000
+    for grupo in (
+        gerar_alto_risco(alvo - contagem_seeds["ALTO_RISCO"], existentes),
+        gerar_baixo_risco(alvo - contagem_seeds["BAIXO_RISCO"], existentes),
+        gerar_fora_de_escopo(alvo - contagem_seeds["FORA_DE_ESCOPO"], existentes),
+    ):
         for item in grupo:
             item["origem_dado"] = "expansao_estruturada_12k"
             dataset.append(item)
 
-    # Embaralha de forma determinística e atribui IDs sequenciais
     rng.shuffle(dataset)
     for idx, item in enumerate(dataset, start=1):
         item["id"] = idx
@@ -396,12 +237,9 @@ def main():
     with open(caminho_saida, "w", encoding="utf-8") as f:
         json.dump(dataset, f, ensure_ascii=False, indent=2)
 
-    from collections import Counter
-    dist = Counter(d["rotulo_esperado"] for d in dataset)
-    unicos = len(set(d["texto"] for d in dataset))
-    print(f"Dataset Sentinela-BR-12K gerado com sucesso em: {caminho_saida}")
-    print(f"Total de instâncias: {len(dataset)} | Textos 100% únicos: {unicos}")
-    print(f"Distribuição por classe: {dict(dist)}")
+    print(f"Dataset Sentinela-BR-12K v2 gerado em: {caminho_saida}")
+    print(f"Total: {len(dataset)} | Únicos: {len(set(d['texto'] for d in dataset))} | Famílias (templates): {len(set(d['template_id'] for d in dataset))}")
+    print(f"Classes: {dict(Counter(d['rotulo_esperado'] for d in dataset))}")
 
 
 if __name__ == "__main__":

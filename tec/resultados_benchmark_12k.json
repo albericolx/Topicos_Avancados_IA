@@ -1,252 +1,330 @@
 {
-  "total_instancias": 12000,
-  "treino_80": 9600,
-  "teste_20": 2400,
-  "modelos_80_20": {
-    "Baseline 1: Regras Estaticas": {
-      "acuracia": 0.7429166666666667,
-      "precisao_macro": 0.7896821503663648,
-      "recall_macro": 0.7429166666666666,
-      "f1_macro": 0.7372103097876858,
-      "matriz_confusao": [
-        [
-          507,
-          0,
-          293
-        ],
-        [
-          212,
-          476,
-          112
-        ],
-        [
-          0,
-          0,
-          800
+  "experimento_a_real_hf": {
+    "fonte": "Hugging Face: indirapravianti/online_gambling_yt_comments",
+    "total": 4978,
+    "treino_80": 3982,
+    "teste_20": 996,
+    "modelos": {
+      "Multinomial Naive Bayes": {
+        "acuracia": 0.9779116465863453,
+        "precisao_macro": 0.9766404492985922,
+        "recall_macro": 0.9779548880924,
+        "f1_macro": 0.9772805507745266,
+        "cv5_f1_mean": 0.9705750687042975,
+        "cv5_f1_std": 0.003220461967011154,
+        "latencia_ms": 0.0018932730736525123,
+        "matriz_confusao": [
+          [
+            570,
+            13
+          ],
+          [
+            9,
+            404
+          ]
         ]
-      ],
-      "fp_ood": 0,
-      "fp_ood_pct": 0.0,
-      "fn_critico": 0,
-      "fn_critico_pct": 0.0,
-      "latencia_ms": 0.016112916637212038,
-      "cv5_f1_mean": null,
-      "cv5_f1_std": null,
-      "tamanho_mb": 0.01
-    },
-    "Baseline 2: Binario s/ OOD (Muzakir)": {
-      "acuracia": 0.66625,
-      "precisao_macro": 0.4519654152497416,
-      "recall_macro": 0.66625,
-      "f1_macro": 0.5363208450606904,
-      "matriz_confusao": [
-        [
-          800,
-          0,
-          0
-        ],
-        [
-          1,
-          799,
-          0
-        ],
-        [
-          557,
-          243,
-          0
+      },
+      "Logistic Regression": {
+        "acuracia": 0.9819277108433735,
+        "precisao_macro": 0.9817206313556679,
+        "recall_macro": 0.9810323990048966,
+        "f1_macro": 0.9813721904508579,
+        "cv5_f1_mean": 0.977659990445515,
+        "cv5_f1_std": 0.002645688587236127,
+        "latencia_ms": 0.0006224899660294734,
+        "matriz_confusao": [
+          [
+            575,
+            8
+          ],
+          [
+            10,
+            403
+          ]
         ]
-      ],
-      "fp_ood": 800,
-      "fp_ood_pct": 100.0,
-      "fn_critico": 0,
-      "fn_critico_pct": 0.0,
-      "latencia_ms": 0.3078025416956128,
-      "cv5_f1_mean": null,
-      "cv5_f1_std": null,
-      "tamanho_mb": 0.31505584716796875
-    },
-    "Multinomial Naive Bayes (TF-IDF)": {
-      "acuracia": 0.9979166666666667,
-      "precisao_macro": 0.9979218620116376,
-      "recall_macro": 0.9979166666666667,
-      "f1_macro": 0.9979161386612598,
-      "matriz_confusao": [
-        [
-          800,
-          0,
-          0
-        ],
-        [
-          1,
-          799,
-          0
-        ],
-        [
-          1,
-          3,
-          796
+      },
+      "Linear SVM (Sentinela Borda)": {
+        "acuracia": 0.9869477911646586,
+        "precisao_macro": 0.9857742421483089,
+        "recall_macro": 0.9874386885899518,
+        "f1_macro": 0.986579476798602,
+        "cv5_f1_mean": 0.9808095995687607,
+        "cv5_f1_std": 0.003107561102511251,
+        "latencia_ms": 0.000766465855560389,
+        "matriz_confusao": [
+          [
+            574,
+            9
+          ],
+          [
+            4,
+            409
+          ]
         ]
-      ],
-      "fp_ood": 4,
-      "fp_ood_pct": 0.5,
-      "fn_critico": 0,
-      "fn_critico_pct": 0.0,
-      "latencia_ms": 0.0028447500274827084,
-      "cv5_f1_mean": 0.9978123256529304,
-      "cv5_f1_std": 0.0010101358765712783,
-      "tamanho_mb": 0.5792074203491211
-    },
-    "Logistic Regression (TF-IDF)": {
-      "acuracia": 0.9995833333333334,
-      "precisao_macro": 0.9995838535164377,
-      "recall_macro": 0.9995833333333334,
-      "f1_macro": 0.9995833331705728,
-      "matriz_confusao": [
-        [
-          800,
-          0,
-          0
-        ],
-        [
-          1,
-          799,
-          0
-        ],
-        [
-          0,
-          0,
-          800
+      },
+      "MLP Neural Densa (Borda)": {
+        "acuracia": 0.9769076305220884,
+        "precisao_macro": 0.9763765128341535,
+        "recall_macro": 0.9760381926995294,
+        "f1_macro": 0.976206278725559,
+        "cv5_f1_mean": 0.974310853851823,
+        "cv5_f1_std": 0.005300951685978432,
+        "latencia_ms": 0.00307058233367541,
+        "matriz_confusao": [
+          [
+            572,
+            11
+          ],
+          [
+            12,
+            401
+          ]
         ]
-      ],
-      "fp_ood": 0,
-      "fp_ood_pct": 0.0,
-      "fn_critico": 0,
-      "fn_critico_pct": 0.0,
-      "latencia_ms": 0.0019012916891369969,
-      "cv5_f1_mean": 0.9990622491744829,
-      "cv5_f1_std": 0.0011604228852236215,
-      "tamanho_mb": 0.41908836364746094
-    },
-    "Linear SVM (TF-IDF)": {
-      "acuracia": 0.9995833333333334,
-      "precisao_macro": 0.9995838535164377,
-      "recall_macro": 0.9995833333333334,
-      "f1_macro": 0.9995833331705728,
-      "matriz_confusao": [
-        [
-          800,
-          0,
-          0
-        ],
-        [
-          1,
-          799,
-          0
-        ],
-        [
-          0,
-          0,
-          800
-        ]
-      ],
-      "fp_ood": 0,
-      "fp_ood_pct": 0.0,
-      "fn_critico": 0,
-      "fn_critico_pct": 0.0,
-      "latencia_ms": 0.0018149999959859997,
-      "cv5_f1_mean": 0.9985416596064496,
-      "cv5_f1_std": 0.0008331865046310431,
-      "tamanho_mb": 0.4189882278442383
-    },
-    "MLP Neural Densa (Borda)": {
-      "acuracia": 0.9995833333333334,
-      "precisao_macro": 0.9995838535164377,
-      "recall_macro": 0.9995833333333334,
-      "f1_macro": 0.9995833331705728,
-      "matriz_confusao": [
-        [
-          800,
-          0,
-          0
-        ],
-        [
-          1,
-          799,
-          0
-        ],
-        [
-          0,
-          0,
-          800
-        ]
-      ],
-      "fp_ood": 0,
-      "fp_ood_pct": 0.0,
-      "fn_critico": 0,
-      "fn_critico_pct": 0.0,
-      "latencia_ms": 0.007795041650145625,
-      "cv5_f1_mean": 0.9988540021877425,
-      "cv5_f1_std": 0.00038993157137718183,
-      "tamanho_mb": 5.395295143127441
-    },
-    "Sentinela-BR (Guardrail + SVM Borda)": {
-      "acuracia": 0.9995833333333334,
-      "precisao_macro": 0.9995838535164377,
-      "recall_macro": 0.9995833333333334,
-      "f1_macro": 0.9995833331705728,
-      "matriz_confusao": [
-        [
-          800,
-          0,
-          0
-        ],
-        [
-          1,
-          799,
-          0
-        ],
-        [
-          0,
-          0,
-          800
-        ]
-      ],
-      "fp_ood": 0,
-      "fp_ood_pct": 0.0,
-      "fn_critico": 0,
-      "fn_critico_pct": 0.0,
-      "latencia_ms": 1.6299719999854763,
-      "cv5_f1_mean": 0.9985416596064496,
-      "cv5_f1_std": 0.0008331865046310431,
-      "tamanho_mb": 0.4189882278442383
+      }
     }
   },
-  "generalizacao_cega_120_reais": {
-    "acuracia": 0.85,
-    "precisao_macro": 0.8754578754578755,
-    "recall_macro": 0.85,
-    "f1_macro": 0.845164261919299,
+  "experimento_b_sentinela_12k_disjunto": {
+    "treino_80": 9597,
+    "teste_20": 2403,
+    "sobreposicao_moldes": 0,
+    "modelos": {
+      "Baseline 1: Regras Estaticas": {
+        "acuracia": 0.651685393258427,
+        "precisao_macro": 0.6563329858784405,
+        "recall_macro": 0.6515504467647717,
+        "f1_macro": 0.6065999240315394,
+        "matriz_confusao": [
+          [
+            127,
+            0,
+            668
+          ],
+          [
+            169,
+            655,
+            0
+          ],
+          [
+            0,
+            0,
+            784
+          ]
+        ],
+        "fp_ood": 0,
+        "fp_ood_pct": 0.0,
+        "fn_critico": 0,
+        "fn_critico_pct": 0.0,
+        "latencia_ms": 0.021699084480778716,
+        "cv5_group_f1_mean": null,
+        "cv5_group_f1_std": null
+      },
+      "Baseline 2: Binario s/ OOD (Muzakir)": {
+        "acuracia": 0.6716604244694132,
+        "precisao_macro": 0.44987599330475064,
+        "recall_macro": 0.6645702306079665,
+        "f1_macro": 0.5357865305942322,
+        "matriz_confusao": [
+          [
+            790,
+            5,
+            0
+          ],
+          [
+            0,
+            824,
+            0
+          ],
+          [
+            482,
+            302,
+            0
+          ]
+        ],
+        "fp_ood": 784,
+        "fp_ood_pct": 100.0,
+        "fn_critico": 5,
+        "fn_critico_pct": 0.628930817610063,
+        "latencia_ms": 0.28157640451331295,
+        "cv5_group_f1_mean": null,
+        "cv5_group_f1_std": null
+      },
+      "Multinomial Naive Bayes (TF-IDF)": {
+        "acuracia": 0.9870994590095714,
+        "precisao_macro": 0.9875817572892042,
+        "recall_macro": 0.9868432593163051,
+        "f1_macro": 0.9870515956282618,
+        "matriz_confusao": [
+          [
+            791,
+            4,
+            0
+          ],
+          [
+            0,
+            824,
+            0
+          ],
+          [
+            9,
+            18,
+            757
+          ]
+        ],
+        "fp_ood": 27,
+        "fp_ood_pct": 3.4438775510204076,
+        "fn_critico": 4,
+        "fn_critico_pct": 0.5031446540880503,
+        "latencia_ms": 0.0015781939268434638,
+        "cv5_group_f1_mean": 0.9705807192408088,
+        "cv5_group_f1_std": 0.01649364209087261
+      },
+      "Logistic Regression (TF-IDF)": {
+        "acuracia": 0.9945900957136912,
+        "precisao_macro": 0.9947235175477226,
+        "recall_macro": 0.9944904376845077,
+        "f1_macro": 0.9945834211536565,
+        "matriz_confusao": [
+          [
+            792,
+            3,
+            0
+          ],
+          [
+            0,
+            824,
+            0
+          ],
+          [
+            4,
+            6,
+            774
+          ]
+        ],
+        "fp_ood": 10,
+        "fp_ood_pct": 1.2755102040816326,
+        "fn_critico": 3,
+        "fn_critico_pct": 0.37735849056603776,
+        "latencia_ms": 0.001601456522847023,
+        "cv5_group_f1_mean": 0.9775854575406289,
+        "cv5_group_f1_std": 0.010005764864498926
+      },
+      "Linear SVM (TF-IDF)": {
+        "acuracia": 0.9904286308780691,
+        "precisao_macro": 0.9907619896948078,
+        "recall_macro": 0.9902269712916613,
+        "f1_macro": 0.9903902677958083,
+        "matriz_confusao": [
+          [
+            794,
+            1,
+            0
+          ],
+          [
+            0,
+            824,
+            0
+          ],
+          [
+            6,
+            16,
+            762
+          ]
+        ],
+        "fp_ood": 22,
+        "fp_ood_pct": 2.806122448979592,
+        "fn_critico": 1,
+        "fn_critico_pct": 0.12578616352201258,
+        "latencia_ms": 0.0016719101260784786,
+        "cv5_group_f1_mean": 0.9198125361106841,
+        "cv5_group_f1_std": 0.06643556729808575
+      },
+      "MLP Neural Densa (Borda)": {
+        "acuracia": 0.994173949230129,
+        "precisao_macro": 0.994316713368567,
+        "recall_macro": 0.9940535019039062,
+        "f1_macro": 0.9941528815973197,
+        "matriz_confusao": [
+          [
+            794,
+            0,
+            1
+          ],
+          [
+            0,
+            824,
+            0
+          ],
+          [
+            3,
+            10,
+            771
+          ]
+        ],
+        "fp_ood": 13,
+        "fp_ood_pct": 1.6581632653061225,
+        "fn_critico": 0,
+        "fn_critico_pct": 0.0,
+        "latencia_ms": 0.006818809808912845,
+        "cv5_group_f1_mean": 0.9822326154579921,
+        "cv5_group_f1_std": 0.011090879471533317
+      },
+      "Sentinela-BR (Guardrail + SVM Borda)": {
+        "acuracia": 0.992093216812318,
+        "precisao_macro": 0.9923452446026905,
+        "recall_macro": 0.9919276515637702,
+        "f1_macro": 0.9920664651001352,
+        "matriz_confusao": [
+          [
+            794,
+            1,
+            0
+          ],
+          [
+            0,
+            824,
+            0
+          ],
+          [
+            5,
+            13,
+            766
+          ]
+        ],
+        "fp_ood": 18,
+        "fp_ood_pct": 2.295918367346939,
+        "fn_critico": 1,
+        "fn_critico_pct": 0.12578616352201258,
+        "latencia_ms": 1.6997260002729793,
+        "cv5_group_f1_mean": 0.9198125361106841,
+        "cv5_group_f1_std": 0.06643556729808575
+      }
+    }
+  },
+  "experimento_c_teste_cego_120_reais": {
+    "acuracia": 0.8166666666666667,
+    "precisao_macro": 0.8218992248062015,
+    "recall_macro": 0.8166666666666668,
+    "f1_macro": 0.8147045699136415,
     "matriz_confusao": [
       [
         36,
-        0,
-        4
+        1,
+        3
       ],
       [
         6,
-        26,
-        8
+        28,
+        6
       ],
       [
-        0,
-        0,
-        40
+        3,
+        3,
+        34
       ]
     ],
-    "fp_ood": 0,
-    "fp_ood_pct": 0.0,
-    "fn_critico": 0,
-    "fn_critico_pct": 0.0,
-    "latencia_ms": 2.178210833032305
+    "fp_ood": 6,
+    "fp_ood_pct": 15.0,
+    "fn_critico": 1,
+    "fn_critico_pct": 2.5
   }
 }
