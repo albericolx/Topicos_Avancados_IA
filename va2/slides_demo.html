@@ -416,59 +416,37 @@
         </div>
       </div>
 
-      <!-- SLIDE 4: BLOCO 3 - RESULTADOS -->
+      <!-- SLIDE 5: BLOCO 3 - RESULTADOS -->
       <div class="slide">
-        <div class="slide-header">
+        <div class="slide-header" style="margin-bottom:10px;">
           <span class="slide-tag">Pitch Bloco 3 · 60 Segundos · Meta: Nível 3</span>
-          <h1 class="slide-title">Resultados (Split 80/20 + Teste Cego) e Limitações</h1>
-          <p class="slide-subtitle">Evidências em 12.000 instâncias (2.400 teste held-out), anti-vazamento e o que NÃO permite concluir</p>
+          <h1 class="slide-title" style="font-size:1.5rem;">Resultados Reais (Curva de Perda HF · n = 4.978) &amp; Limitações</h1>
+          <p class="slide-subtitle">Convergência orgânica em dados 100% reais (0% sintético), desempenho sem vazamento e limites honestos</p>
         </div>
         <div class="grid-2">
-          <div class="card card-success">
-            <div class="card-title">✅ Comparações &amp; Por que Deu o que Deu</div>
-            <div class="table-container">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Métrica / Protocolo</th>
-                    <th>Sentinela-BR</th>
-                    <th>Baselines / Concorrente</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Base 100% Real (HF, n=4.978)</strong></td>
-                    <td><span class="stat-badge stat-success">98,69% (F1 0,9866)</span></td>
-                    <td>92,80% (Muzakir IEEE, Nuvem)</td>
-                  </tr>
-                  <tr>
-                    <td><strong>GroupCV 5-Fold (Zero Vazam.)</strong></td>
-                    <td><span class="stat-badge stat-success">91,98% ± 6,6%</span></td>
-                    <td>65,17% (Regras) / 67,17% (Bin.)</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Teste Cego Ouro (120 reais)</strong></td>
-                    <td><span class="stat-badge stat-success">81,67% (2,5% FN)</span></td>
-                    <td>100% FP CDI (Binário s/ OOD)</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Latência Média CPU</strong></td>
-                    <td><span class="stat-badge stat-success">1,70 ms</span></td>
-                    <td>&gt; 800 ms (Nuvem Muzakir)</td>
-                  </tr>
-                </tbody>
-              </table>
+          <div class="card card-success" style="padding:12px;">
+            <div class="card-title" style="margin-bottom:6px;">📉 Curvas de Perda Reais (80/20 · Hugging Face, n = 4.978)</div>
+            <div style="background:#ffffff; border-radius:10px; padding:6px; text-align:center; margin-bottom:8px;">
+              <img src="figures/fig_curva_perda.png" alt="Curvas de Perda Reais 80/20 na Base Pública HF (n=4.978)" style="width:100%; max-height:38vh; object-fit:contain; border-radius:6px; display:block; margin:0 auto;">
             </div>
-            <p style="font-size:0.78rem; color:#cbd5e1; margin-top:8px;">
-              <strong>Por que deu o que deu:</strong> TF-IDF híbrido (word+char) captura negações legais e <em>leetspeak</em> onde regras falham, e o Guardrail zera alucinações bancárias.
-            </p>
+            <ul class="bullet-list" style="font-size:0.78rem; gap:4px;">
+              <li><span class="highlight">Fase 1 (Épocas 1–4):</span> Queda rápida inicial (<code style="color:#fcd34d;">0,444 / 0,457</code>) separando padrões reais.</li>
+              <li><span class="highlight">Fase 2 (Épocas 5–12):</span> Convergência paralela abaixo de <code style="color:#93c5fd;">0,10</code> na época 7.</li>
+              <li><span class="highlight">Fase 3 (Épocas 13–20):</span> Estabilização sem <em>overfitting</em> (<code style="color:#6ee7b7;">Val 0,0615 · Gap 0,0468</code>).</li>
+            </ul>
           </div>
-          <div class="card card-danger">
-            <div class="card-title">⚠️ O que o Teste NÃO PERMITE Concluir</div>
+          <div class="card card-danger" style="padding:14px;">
+            <div class="card-title">📊 Síntese &amp; ⚠️ O que NÃO Permite Concluir</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+              <span class="stat-badge stat-success">HF 100% Real: 98,69%</span>
+              <span class="stat-badge stat-success">GroupCV 12K: 91,98%</span>
+              <span class="stat-badge stat-accent">Cego 120: 81,67%</span>
+              <span class="stat-badge">CPU: 1,70 ms</span>
+            </div>
             <ul class="bullet-list">
-              <li><span class="highlight">Gap Semi-Sintético vs. Orgânico:</span> Os 99,96% do split 80/20 caem para 85,00% no teste cego anti-vazamento (gap de 14,96 p.p.), exigindo coleta contínua via Aprendizado Federado.</li>
-              <li><span class="highlight">Apps com TLS Pinning:</span> O Android impede ler a memória de apps fechados (Instagram/TikTok) sem root &rarr; atuação focada no redirecionamento web.</li>
-              <li><span class="highlight">Comportamento Longitudinal:</span> O benchmark mede precisão algorítmica na borda, não substituindo estudos futuros de adesão humana em campo.</li>
+              <li><span class="highlight">Supera o Concorrente na Borda:</span> 98,69% na base real HF vs. 92,80% em nuvem de Muzakir et al. (&gt; 800 ms), eliminando os 100% de alarme falso no CDI.</li>
+              <li><span class="highlight">Gap Estruturado vs. Orgânico:</span> No Brasil, o GroupCV (91,98%) cai para 81,67% nas 120 frases reais cegas (apenas 2,5% FN em golpes), motivando Aprendizado Federado futuro.</li>
+              <li><span class="highlight">Apps com TLS Pinning:</span> Android bloqueia leitura inter-processos (Instagram/TikTok) sem root &rarr; foco no redirecionamento web via WebMCP.</li>
             </ul>
           </div>
         </div>
