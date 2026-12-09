@@ -27,8 +27,12 @@
         body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 50px; line-height: 1.5; max-width: 680px; margin: 0 auto; }
         
         .header { text-align: center; margin-bottom: 14px; padding-top: 6px; }
-        .tag-banner { display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
-        h1 { font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; margin-bottom: 4px; }
+        .brand-row { display: inline-flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; text-align: left; }
+        .brand-logo-wrap { width: 56px; height: 56px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(56, 189, 248, 0.4); box-shadow: 0 4px 16px rgba(16, 185, 129, 0.22); flex-shrink: 0; background: #090d16; }
+        .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center 32%; transform: scale(1.48); display: block; }
+        .brand-text { display: flex; flex-direction: column; justify-content: center; }
+        .tag-banner { display: inline-flex; align-items: center; gap: 5px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; padding: 2px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; width: fit-content; margin-bottom: 3px; }
+        h1 { font-size: 21px; font-weight: 800; color: #fff; letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 0; }
         .subtitle { font-size: 13px; color: #cbd5e1; max-width: 520px; margin: 0 auto; line-height: 1.45; }
         .author-badge { font-size: 11px; color: #38bdf8; margin-top: 6px; font-weight: 600; }
 
@@ -119,10 +123,15 @@
 <body>
 
     <div class="header">
-        <img src="va2/figures/logo_sentinela_clandestino.jpg" alt="Logo Sentinela Clandestino" style="width:92px; height:92px; border-radius:20px; border:1px solid rgba(56,189,248,0.45); box-shadow:0 6px 20px rgba(16,185,129,0.22); margin-bottom:10px; object-fit:cover;">
-        <br>
-        <div class="tag-banner">🛡️ 100% NO SEU CELULAR · PRIVACIDADE TOTAL</div>
-        <h1>SENTINELA CLANDESTINO</h1>
+        <div class="brand-row">
+            <div class="brand-logo-wrap">
+                <img src="va2/figures/logo_sentinela_clandestino.jpg" alt="Escudo Sentinela Clandestino">
+            </div>
+            <div class="brand-text">
+                <div class="tag-banner">🛡️ 100% NO SEU CELULAR · PRIVACIDADE TOTAL</div>
+                <h1>SENTINELA CLANDESTINO</h1>
+            </div>
+        </div>
         <p class="subtitle">Verifica automaticamente se um site de apostas tem armadilhas que travam o seu saque — sem instalar aplicativo e sem enviar seus dados para fora.</p>
         <p class="author-badge">UFRPE 2026.2 · José Albérico Rocha da Silva</p>
         
